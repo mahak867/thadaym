@@ -391,10 +391,12 @@ def money_trail_tool(conn, case_id, account=None, start_ts=None, min_amount=None
     if start_ts:
         p["start_ts"] = str(start_ts)
     hops = [e["minutes_since_credit"] for e in edges if e["minutes_since_credit"] is not None]
-    root_out = sum(Decimal(e["amount"]) for e in edges if e["layer"] == 1)
+    # money sent from the source account to other accounts; the source holder's own cash withdrawals are reported apart
+    root_out = sum(Decimal(e["amount"]) for e in edges if e["layer"] == 1 and not str(e["to"]).startswith("CASH-OUT:"))
+    root_cash = sum(Decimal(e["amount"]) for e in edges if e["layer"] == 1 and str(e["to"]).startswith("CASH-OUT:"))
     no_stmt = [n["id"] for n in nodes if not n["has_statement"] and not n["cash_out"] and not n["is_root"]]
     summary = {"found": bool(edges), "roots": tr["roots"], "accounts": len(nodes), "transfers": len(edges),
-               "layers": max((e["layer"] for e in edges), default=0), "first_layer_total": money(root_out),
+               "layers": max((e["layer"] for e in edges), default=0), "first_layer_total": money(root_out), "first_layer_cash": money(root_cash),
                "accounts_without_statement": no_stmt, "nodes": [{k: v for k, v in n.items()} for n in nodes]}
     groups: dict[tuple, list] = {}
     for e in edges:

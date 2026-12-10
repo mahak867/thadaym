@@ -404,10 +404,12 @@ def r_money_trail(res, R, extra=None):
     if not rows:
         return None
     head = R.L(f"Money trail from {', '.join(s['roots'])}: {s['transfers']} transfers across {s['accounts']} accounts in {s['layers']} layers; "
-               f"{A(s['first_layer_total'])} left the source account in the first layer"
+               f"{A(s['first_layer_total'])} was transferred from the source account to other accounts"
+               + (f" (the account holder also withdrew {A(s['first_layer_cash'])} in cash)" if Decimal(str(s.get('first_layer_cash') or 0)) > 0 else "")
                + (f"; hops between credit and onward debit took {s['fastest_hop_minutes']} to {s['slowest_hop_minutes']} minutes" if s.get("fastest_hop_minutes") is not None else "") + ".",
                f"{', '.join(s['roots'])} கணக்கிலிருந்து பணப் பாதை: {s['accounts']} கணக்குகள் வழியாக {s['layers']} அடுக்குகளில் {s['transfers']} பரிமாற்றங்கள்; "
-               f"முதல் அடுக்கில் மூலக் கணக்கிலிருந்து {A(s['first_layer_total'])} வெளியேறியது"
+               f"மூலக் கணக்கிலிருந்து பிற கணக்குகளுக்கு {A(s['first_layer_total'])} மாற்றப்பட்டது"
+               + (f" (கணக்கு வைத்திருப்பவர் {A(s['first_layer_cash'])} ரொக்கமாகவும் எடுத்துள்ளார்)" if Decimal(str(s.get('first_layer_cash') or 0)) > 0 else "")
                + (f"; வரவுக்கும் அடுத்த பற்றுக்கும் இடையிலான நேரம் {s['fastest_hop_minutes']} முதல் {s['slowest_hop_minutes']} நிமிடங்கள்" if s.get("fastest_hop_minutes") is not None else "") + ".")
     head += R.c(rows[0]["_cite"])
     lines = []

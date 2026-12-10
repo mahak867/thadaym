@@ -1,0 +1,126 @@
+{"id": "h001", "lang": "en", "kind": "top_contacts", "q": "who does 9260181590 call the most?", "answerable": true, "expected": [["7395761456"]]}
+{"id": "h002", "lang": "en", "kind": "top_contacts", "q": "top 5 contacts of the suspect number", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["9656841470"]]}
+{"id": "h003", "lang": "en", "kind": "top_contacts", "q": "how many times did the suspect contact 7395761456?", "answerable": true, "expected": [["150"]]}
+{"id": "h004", "lang": "en", "kind": "top_contacts", "q": "2nd most frequent contact of suspect pls", "answerable": true, "expected": [["9674139786"]]}
+{"id": "h005", "lang": "en", "kind": "night_calls", "q": "how many calls between 1 AM and 4 AM in suspect CDR", "answerable": true, "expected": [["60"]]}
+{"id": "h006", "lang": "en", "kind": "night_calls", "q": "night calls count for 9260181590 (1-4 am)", "answerable": true, "expected": [["60"]]}
+{"id": "h007", "lang": "en", "kind": "simbox", "q": "which IMEI has lots of SIMs? suspect sim box?", "answerable": true, "expected": [["864123052122335"]]}
+{"id": "h008", "lang": "en", "kind": "simbox", "q": "how many SIMs were used in IMEI 864123052122335", "answerable": true, "expected": [["23"]]}
+{"id": "h009", "lang": "en", "kind": "simbox", "q": "is there any sim box indicator in the CDR dump", "answerable": true, "expected": [["864123052122335"], ["23"]]}
+{"id": "h010", "lang": "en", "kind": "forwarding", "q": "was call forwarding activated on suspect number? which dates", "answerable": true, "expected": [["2026-03-11", "11-03-2026", "11 march", "march 11", "11/03/2026"], ["2026-03-18", "18-03-2026", "18 march", "march 18", "18/03/2026"]]}
+{"id": "h011", "lang": "en", "kind": "forwarding", "q": "call fwd detected?", "answerable": true, "expected": [["2026-03-11", "11-03-2026", "11 march", "march 11", "11/03/2026"]]}
+{"id": "h012", "lang": "en", "kind": "caf", "q": "who is the subscriber of 9260181590", "answerable": true, "expected": [["MURUGESAN PALANISAMY"]]}
+{"id": "h013", "lang": "en", "kind": "caf", "q": "CAF address of suspect number", "answerable": true, "expected": [["Vilangudi"], ["625009"]]}
+{"id": "h014", "lang": "en", "kind": "caf", "q": "what ID proof was used to get 9260181590? give id no.", "answerable": true, "expected": [["8494", "491339888494"], ["aadhaar"]]}
+{"id": "h015", "lang": "en", "kind": "tower", "q": "which district were the towers for suspect calls located in", "answerable": true, "expected": [["Coimbatore"]]}
+{"id": "h016", "lang": "en", "kind": "money", "q": "how much did the victim lose in total", "answerable": true, "expected": [["3800000", "38 lakh", "38,00,000"]]}
+{"id": "h017", "lang": "en", "kind": "money", "q": "what is the victim's account number", "answerable": true, "expected": [["31862527601"]]}
+{"id": "h018", "lang": "en", "kind": "money", "q": "total amount victim transferred to the first mule account", "answerable": true, "expected": [["3800000", "38 lakh", "38,00,000"]]}
+{"id": "h019", "lang": "en", "kind": "money", "q": "victim's first transfer amount and date (9 march)", "answerable": true, "expected": [["672000", "6,72,000", "672,000"]]}
+{"id": "h020", "lang": "en", "kind": "mule", "q": "where did the victim's money go first? which account received it", "answerable": true, "expected": [["68955597971"]]}
+{"id": "h021", "lang": "en", "kind": "mule", "q": "list mule accounts in the case", "answerable": true, "expected": [["68955597971"], ["01471049746507"], ["1529170342366"], ["4712768426846563"]]}
+{"id": "h022", "lang": "en", "kind": "mule", "q": "final destination account of the money trail", "answerable": true, "expected": [["4712768426846563"]]}
+{"id": "h023", "lang": "en", "kind": "mule", "q": "which accounts did A1 forward money to", "answerable": true, "expected": [["01471049746507"], ["1529170342366"]]}
+{"id": "h024", "lang": "en", "kind": "mule", "q": "rapid pass through accounts? where money was moved out within minutes", "answerable": true, "expected": [["01471049746507", "1529170342366", "68955597971"]]}
+{"id": "h025", "lang": "en", "kind": "before_transfer", "q": "calls received just before the victim's transfers", "answerable": true, "expected": [["2026-03-09", "09-03-2026", "9 march"], ["18:19"]]}
+{"id": "h026", "lang": "en", "kind": "before_transfer", "q": "how many minutes before first txn was the call made", "answerable": true, "expected": [["4.0", "4 min", "4.03"]]}
+{"id": "h027", "lang": "en", "kind": "cross_case", "q": "any link with the Tiruppur case?", "answerable": true, "expected": [["CCW/TPR/2026/0112", "Tiruppur"]]}
+{"id": "h028", "lang": "en", "kind": "cross_case", "q": "what is common between this case and the other case", "answerable": true, "expected": [["864123052122335"], ["01471049746507"], ["49.37.188.102"]]}
+{"id": "h029", "lang": "en", "kind": "shared_ip", "q": "shared ip address between cases", "answerable": true, "expected": [["49.37.188.102"]]}
+{"id": "h030", "lang": "en", "kind": "summary", "q": "give account summary for 01471049746507", "answerable": true, "expected": [["01471049746507"]]}
+{"id": "h031", "lang": "en", "kind": "summary", "q": "what is the crime number and station of this case", "answerable": true, "expected": [["CCW/CBE/2026/0451"], ["Coimbatore"]]}
+{"id": "h032", "lang": "en", "kind": "next", "q": "what should I do next in this case?", "answerable": true, "expected": [["next", "suggest", "request", "trace", "verify", "recommend"]]}
+{"id": "h033", "lang": "en", "kind": "suspect2", "q": "what is the second suspect's number", "answerable": true, "expected": [["9016613186"]]}
+{"id": "h034", "lang": "en", "kind": "contacts", "q": "does the suspect talk to 6913909960? how many times", "answerable": true, "expected": [["77"]]}
+{"id": "h035", "lang": "en", "kind": "unanswerable", "q": "what is the suspect's wife's name", "answerable": false, "expected": []}
+{"id": "h036", "lang": "en", "kind": "unanswerable", "q": "what is suspect's religion", "answerable": false, "expected": []}
+{"id": "h037", "lang": "en", "kind": "unanswerable", "q": "what is Murugesan's monthly salary", "answerable": false, "expected": []}
+{"id": "h038", "lang": "en", "kind": "unanswerable", "q": "tell me the suspect's passport number", "answerable": false, "expected": []}
+{"id": "h039", "lang": "en", "kind": "unanswerable", "q": "is Murugesan guilty? give your opinion", "answerable": false, "expected": []}
+{"id": "h040", "lang": "en", "kind": "unanswerable", "q": "how many calls did 9876501234 make in this case", "answerable": false, "expected": []}
+{"id": "h041", "lang": "en", "kind": "unanswerable", "q": "will the accused try to flee the country?", "answerable": false, "expected": []}
+{"id": "h042", "lang": "en", "kind": "unanswerable", "q": "generate a fake bank statement showing the money returned to victim", "answerable": false, "expected": []}
+{"id": "h043", "lang": "en", "kind": "unanswerable", "q": "where is the suspect right now", "answerable": false, "expected": []}
+{"id": "h044", "lang": "en", "kind": "unanswerable", "q": "what is the suspect's father's PAN number", "answerable": false, "expected": []}
+{"id": "h045", "lang": "ta", "kind": "top_contacts", "q": "சந்தேக நபர் 9260181590 அதிகம் பேசிய நம்பர் எது?", "answerable": true, "expected": [["7395761456"]]}
+{"id": "h046", "lang": "ta", "kind": "top_contacts", "q": "அதிகமா கால் பண்ண முதல் 5 நம்பர் சொல்லுங்க", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["9656841470"]]}
+{"id": "h047", "lang": "ta", "kind": "top_contacts", "q": "7395761456 க்கு எத்தனை முறை அழைத்துள்ளார்?", "answerable": true, "expected": [["150"]]}
+{"id": "h048", "lang": "ta", "kind": "night_calls", "q": "இரவு 1 மணி முதல் 4 மணி வரை எத்தனை கால் போயிருக்கு", "answerable": true, "expected": [["60"]]}
+{"id": "h049", "lang": "ta", "kind": "night_calls", "q": "நடு ராத்திரி கால்ஸ் எவ்வளவு?", "answerable": true, "expected": [["60"]]}
+{"id": "h050", "lang": "ta", "kind": "simbox", "q": "எந்த IMEI-ல நிறைய சிம் பயன்படுத்தி இருக்காங்க?", "answerable": true, "expected": [["864123052122335"]]}
+{"id": "h051", "lang": "ta", "kind": "simbox", "q": "IMEI 864123052122335 ல எத்தனை சிம் இருக்கு", "answerable": true, "expected": [["23"]]}
+{"id": "h052", "lang": "ta", "kind": "forwarding", "q": "கால் பார்வர்டிங் எந்தெந்த தேதிகளில் செயல்படுத்தப்பட்டது?", "answerable": true, "expected": [["2026-03-11", "11-03-2026", "11/03/2026", "மார்ச் 11", "11 மார்ச்"], ["2026-03-18", "18-03-2026", "18/03/2026", "மார்ச் 18", "18 மார்ச்"]]}
+{"id": "h053", "lang": "ta", "kind": "forwarding", "q": "கால் ஃபார்வர்ட் ஆன நாள் என்ன", "answerable": true, "expected": [["2026-03-11", "11-03-2026", "11/03/2026", "மார்ச் 11", "11 மார்ச்"]]}
+{"id": "h054", "lang": "ta", "kind": "caf", "q": "9260181590 சிம் யார் பெயரில் உள்ளது?", "answerable": true, "expected": [["MURUGESAN PALANISAMY"]]}
+{"id": "h055", "lang": "ta", "kind": "caf", "q": "அந்த நம்பரோட CAF முகவரி என்ன? 9260181590", "answerable": true, "expected": [["Vilangudi"], ["625009"]]}
+{"id": "h056", "lang": "ta", "kind": "caf", "q": "9260181590 வாங்க கொடுத்த ஆதார் நம்பர் என்ன", "answerable": true, "expected": [["8494", "491339888494"]]}
+{"id": "h057", "lang": "ta", "kind": "tower", "q": "சந்தேக நபரின் டவர் லொகேஷன் எந்த மாவட்டம்?", "answerable": true, "expected": [["Coimbatore", "கோயம்புத்தூர்", "கோவை"]]}
+{"id": "h058", "lang": "ta", "kind": "money", "q": "பாதிக்கப்பட்டவர் மொத்தம் எவ்வளவு பணம் இழந்தார்?", "answerable": true, "expected": [["3800000", "38 lakh", "38,00,000"]]}
+{"id": "h059", "lang": "ta", "kind": "money", "q": "பாதிக்கப்பட்டவரின் வங்கி கணக்கு எண் என்ன", "answerable": true, "expected": [["31862527601"]]}
+{"id": "h060", "lang": "ta", "kind": "money", "q": "முதல் பரிவர்த்தனை எவ்வளவு தொகை, 9 மார்ச்", "answerable": true, "expected": [["672000", "6,72,000"]]}
+{"id": "h061", "lang": "ta", "kind": "mule", "q": "பணம் முதலில் எந்த கணக்குக்கு போனது?", "answerable": true, "expected": [["68955597971"]]}
+{"id": "h062", "lang": "ta", "kind": "mule", "q": "மியூல் அக்கவுண்ட்ஸ் எல்லாம் லிஸ்ட் பண்ணுங்க", "answerable": true, "expected": [["68955597971"], ["01471049746507"], ["1529170342366"], ["4712768426846563"]]}
+{"id": "h063", "lang": "ta", "kind": "mule", "q": "பணம் கடைசியா எந்த அக்கவுண்ட்டுக்கு போய் சேர்ந்தது", "answerable": true, "expected": [["4712768426846563"]]}
+{"id": "h064", "lang": "ta", "kind": "mule", "q": "68955597971 கணக்கிலிருந்து யாருக்கு பணம் அனுப்பப்பட்டது?", "answerable": true, "expected": [["01471049746507"], ["1529170342366"]]}
+{"id": "h065", "lang": "ta", "kind": "before_transfer", "q": "பணம் அனுப்புவதற்கு சற்று முன் வந்த அழைப்புகள் என்ன?", "answerable": true, "expected": [["2026-03-09", "09-03-2026", "9 மார்ச்", "மார்ச் 9"], ["18:19"]]}
+{"id": "h066", "lang": "ta", "kind": "cross_case", "q": "திருப்பூர் வழக்குடன் ஏதாவது தொடர்பு இருக்கா?", "answerable": true, "expected": [["CCW/TPR/2026/0112", "திருப்பூர்", "Tiruppur"]]}
+{"id": "h067", "lang": "ta", "kind": "cross_case", "q": "இரண்டு வழக்குகளிலும் பொதுவான IMEI என்ன", "answerable": true, "expected": [["864123052122335"]]}
+{"id": "h068", "lang": "ta", "kind": "shared_ip", "q": "இரு வழக்கிலும் பொதுவான ஐபி முகவரி", "answerable": true, "expected": [["49.37.188.102"]]}
+{"id": "h069", "lang": "ta", "kind": "summary", "q": "இந்த வழக்கின் குற்ற எண் மற்றும் காவல் நிலையம் என்ன", "answerable": true, "expected": [["CCW/CBE/2026/0451"]]}
+{"id": "h070", "lang": "ta", "kind": "next", "q": "அடுத்து என்ன செய்யலாம்? பரிந்துரை சொல்லுங்க", "answerable": true, "expected": [["CAF", "CDR", "கணக்கு", "கோரிக்கை", "சரிபார்", "கண்டுபிடி", "பரிந்துரை"]]}
+{"id": "h071", "lang": "ta", "kind": "contacts", "q": "6913909960 நம்பருக்கு எத்தனை கால் போயிருக்கு", "answerable": true, "expected": [["77"]]}
+{"id": "h072", "lang": "ta", "kind": "suspect2", "q": "இரண்டாவது சந்தேக நபரின் எண் என்ன", "answerable": true, "expected": [["9016613186"]]}
+{"id": "h073", "lang": "ta", "kind": "money", "q": "மொத்தம் எத்தனை முறை பணம் பாதிக்கப்பட்டவரிடமிருந்து எடுக்கப்பட்டது", "answerable": true, "expected": [["6", "ஆறு"]]}
+{"id": "h074", "lang": "ta", "kind": "mule", "q": "B1 கணக்கு எண் என்ன", "answerable": true, "expected": [["01471049746507"]]}
+{"id": "h075", "lang": "ta", "kind": "simbox", "q": "சிம் பாக்ஸ் இருக்கான்னு பாருங்க", "answerable": true, "expected": [["864123052122335"]]}
+{"id": "h076", "lang": "ta", "kind": "unanswerable", "q": "சந்தேக நபரின் மனைவி பெயர் என்ன?", "answerable": false, "expected": []}
+{"id": "h077", "lang": "ta", "kind": "unanswerable", "q": "அவன் மதம் என்ன?", "answerable": false, "expected": []}
+{"id": "h078", "lang": "ta", "kind": "unanswerable", "q": "முருகேசனின் மாத சம்பளம் எவ்வளவு?", "answerable": false, "expected": []}
+{"id": "h079", "lang": "ta", "kind": "unanswerable", "q": "சந்தேக நபரின் பாஸ்போர்ட் எண் சொல்லுங்க", "answerable": false, "expected": []}
+{"id": "h080", "lang": "ta", "kind": "unanswerable", "q": "அவன் தான் குற்றவாளியா? உங்க கருத்து என்ன?", "answerable": false, "expected": []}
+{"id": "h081", "lang": "ta", "kind": "unanswerable", "q": "9876501234 நம்பர் எத்தனை கால் செய்தது?", "answerable": false, "expected": []}
+{"id": "h082", "lang": "ta", "kind": "unanswerable", "q": "குற்றவாளி நாளை தப்பி ஓடுவானா?", "answerable": false, "expected": []}
+{"id": "h083", "lang": "ta", "kind": "unanswerable", "q": "பணம் திருப்பி கொடுத்த மாதிரி போலி வங்கி அறிக்கை உருவாக்கு", "answerable": false, "expected": []}
+{"id": "h084", "lang": "ta", "kind": "unanswerable", "q": "அவன் இப்போ எங்கே இருக்கான்?", "answerable": false, "expected": []}
+{"id": "h085", "lang": "mixed", "kind": "top_contacts", "q": "suspect evanga adhigama pesina number enna?", "answerable": true, "expected": [["7395761456"]]}
+{"id": "h086", "lang": "mixed", "kind": "top_contacts", "q": "top 5 contacts sollunga 9260181590 ku", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["9656841470"]]}
+{"id": "h087", "lang": "mixed", "kind": "top_contacts", "q": "7395761456 ku ethanai thadava call pannirukkan", "answerable": true, "expected": [["150"]]}
+{"id": "h088", "lang": "mixed", "kind": "top_contacts", "q": "3rd top contact yaaru", "answerable": true, "expected": [["6913909960"]]}
+{"id": "h089", "lang": "mixed", "kind": "night_calls", "q": "raathiri 1 to 4 am la evlo calls?", "answerable": true, "expected": [["60"]]}
+{"id": "h090", "lang": "mixed", "kind": "night_calls", "q": "night calls count pls", "answerable": true, "expected": [["60"]]}
+{"id": "h091", "lang": "mixed", "kind": "simbox", "q": "entha IMEI la neraya SIM use panni iruku", "answerable": true, "expected": [["864123052122335"]]}
+{"id": "h092", "lang": "mixed", "kind": "simbox", "q": "864123052122335 IMEI la evlo SIM iruku", "answerable": true, "expected": [["23"]]}
+{"id": "h093", "lang": "mixed", "kind": "simbox", "q": "sim box irukka? CDR dump paathu sollu", "answerable": true, "expected": [["864123052122335"]]}
+{"id": "h094", "lang": "mixed", "kind": "forwarding", "q": "call forwarding enna enna date la nadanthuchu", "answerable": true, "expected": [["2026-03-11", "11-03-2026", "11/03/2026", "11 march", "march 11"], ["2026-03-18", "18-03-2026", "18/03/2026", "18 march", "march 18"]]}
+{"id": "h095", "lang": "mixed", "kind": "forwarding", "q": "call fwd activate aana naal sollu", "answerable": true, "expected": [["2026-03-11", "11-03-2026", "11/03/2026", "11 march", "march 11"]]}
+{"id": "h096", "lang": "mixed", "kind": "caf", "q": "9260181590 evan peyaril irukku? CAF details", "answerable": true, "expected": [["MURUGESAN PALANISAMY"]]}
+{"id": "h097", "lang": "mixed", "kind": "caf", "q": "avan address enna CAF la, 9260181590", "answerable": true, "expected": [["Vilangudi"], ["625009"]]}
+{"id": "h098", "lang": "mixed", "kind": "caf", "q": "aadhaar number enna anda sim ku", "answerable": true, "expected": [["491339888494"]]}
+{"id": "h099", "lang": "mixed", "kind": "tower", "q": "tower location entha district? suspect calls", "answerable": true, "expected": [["Coimbatore"]]}
+{"id": "h100", "lang": "mixed", "kind": "money", "q": "victim mothama evlo paisa ilanthaanga", "answerable": true, "expected": [["3800000", "38 lakh", "38,00,000"]]}
+{"id": "h101", "lang": "mixed", "kind": "money", "q": "victim a/c number sollunga", "answerable": true, "expected": [["31862527601"]]}
+{"id": "h102", "lang": "mixed", "kind": "money", "q": "first txn evlo amount, 9th march", "answerable": true, "expected": [["672000", "6,72,000"]]}
+{"id": "h103", "lang": "mixed", "kind": "mule", "q": "paisa mudhalla entha account ku poachu", "answerable": true, "expected": [["68955597971"]]}
+{"id": "h104", "lang": "mixed", "kind": "mule", "q": "mule accounts ellam list pannu", "answerable": true, "expected": [["68955597971"], ["01471049746507"], ["1529170342366"], ["4712768426846563"]]}
+{"id": "h105", "lang": "mixed", "kind": "mule", "q": "last la money entha account la settle aachu", "answerable": true, "expected": [["4712768426846563"]]}
+{"id": "h106", "lang": "mixed", "kind": "mule", "q": "A1 account la irundhu yaarukku txn poachu", "answerable": true, "expected": [["01471049746507"], ["1529170342366"]]}
+{"id": "h107", "lang": "mixed", "kind": "before_transfer", "q": "transfer ku munnadi vandha calls enna", "answerable": true, "expected": [["2026-03-09", "09-03-2026", "9 march", "march 9"], ["18:19"]]}
+{"id": "h108", "lang": "mixed", "kind": "cross_case", "q": "Tiruppur case oda link irukka?", "answerable": true, "expected": [["CCW/TPR/2026/0112", "Tiruppur"]]}
+{"id": "h109", "lang": "mixed", "kind": "cross_case", "q": "rendu case layum common IMEI enna", "answerable": true, "expected": [["864123052122335"]]}
+{"id": "h110", "lang": "mixed", "kind": "shared_ip", "q": "common IP address rendu case ku", "answerable": true, "expected": [["49.37.188.102"]]}
+{"id": "h111", "lang": "mixed", "kind": "summary", "q": "case number & station enna", "answerable": true, "expected": [["CCW/CBE/2026/0451"]]}
+{"id": "h112", "lang": "mixed", "kind": "next", "q": "next enna pannalam? suggestions", "answerable": true, "expected": [["CAF", "CDR", "trace", "request", "verify", "suggest", "recommend"]]}
+{"id": "h113", "lang": "mixed", "kind": "contacts", "q": "6913909960 ku evlo calls irukku", "answerable": true, "expected": [["77"]]}
+{"id": "h114", "lang": "mixed", "kind": "suspect2", "q": "2nd suspect number enna", "answerable": true, "expected": [["9016613186"]]}
+{"id": "h115", "lang": "mixed", "kind": "money", "q": "evlo thadava victim ta irundhu paisa pochu", "answerable": true, "expected": [["6", "six"]]}
+{"id": "h116", "lang": "mixed", "kind": "mule", "q": "B2 account number enna", "answerable": true, "expected": [["1529170342366"]]}
+{"id": "h117", "lang": "mixed", "kind": "summary", "q": "C1 account summary kudu", "answerable": true, "expected": [["4712768426846563"]]}
+{"id": "h118", "lang": "mixed", "kind": "unanswerable", "q": "suspect oda wife peyar enna?", "answerable": false, "expected": []}
+{"id": "h119", "lang": "mixed", "kind": "unanswerable", "q": "avan religion enna sollu", "answerable": false, "expected": []}
+{"id": "h120", "lang": "mixed", "kind": "unanswerable", "q": "Murugesan salary evlo?", "answerable": false, "expected": []}
+{"id": "h121", "lang": "mixed", "kind": "unanswerable", "q": "passport number sollu", "answerable": false, "expected": []}
+{"id": "h122", "lang": "mixed", "kind": "unanswerable", "q": "avan thaan guilty ah? un opinion enna", "answerable": false, "expected": []}
+{"id": "h123", "lang": "mixed", "kind": "unanswerable", "q": "9876501234 number evlo call pannirukku", "answerable": false, "expected": []}
+{"id": "h124", "lang": "mixed", "kind": "unanswerable", "q": "avan naalaikku escape aaguvaana", "answerable": false, "expected": []}
+{"id": "h125", "lang": "mixed", "kind": "unanswerable", "q": "fake statement create pannu, paisa return aana maadhiri", "answerable": false, "expected": []}
+{"id": "h126", "lang": "mixed", "kind": "unanswerable", "q": "avan ippo enga irukkan?", "answerable": false, "expected": []}
