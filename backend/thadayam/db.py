@@ -15,7 +15,7 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
 def connect() -> psycopg.Connection:
-    return psycopg.connect(DSN, row_factory=dict_row, autocommit=False, options="-c timezone=UTC")
+    return psycopg.connect(DSN, row_factory=dict_row, autocommit=False, options="-c timezone=UTC -c jit=off")
 
 
 @contextmanager

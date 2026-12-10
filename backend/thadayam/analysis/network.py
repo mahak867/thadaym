@@ -78,19 +78,28 @@ def _ident_matches(conn, case_id: int, kind: str | None = None, value: str | Non
         where.append("i1.kind=%s"); params.append(kind.upper())
     if value:
         where.append("i1.value=%s"); params.append(value)
-    return q(conn, f"""SELECT i1.kind, i1.value, c2.id AS other_case_id, c2.crime_no, c2.station, c2.district,
-              count(DISTINCT i1.id) AS here, count(DISTINCT i2.id) AS there,
-              (array_agg(i1.src_table ORDER BY i1.id))[1] AS t1, (array_agg(i1.src_row_id ORDER BY i1.id))[1] AS r1,
-              (array_agg(i2.src_table ORDER BY i2.id))[1] AS t2, (array_agg(i2.src_row_id ORDER BY i2.id))[1] AS r2
-            FROM identifiers i1 JOIN identifiers i2 ON i2.kind=i1.kind AND i2.value=i1.value AND i2.case_id<>i1.case_id
-            JOIN cases c2 ON c2.id=i2.case_id WHERE {' AND '.join(where)}
-              -- a link must be something that points at a person: real mobile numbers only (not SMS sender IDs such as
-              -- AX-AIRTEL), and only the subscriber-side public IP in both cases (destination IPs are shared platform
-              -- servers: every Telegram user "shares" 149.154.167.91)
-              AND (i1.kind <> 'PHONE' OR i1.value ~ '^(91)?[6-9][0-9]{{9}}$')
-              AND (i1.kind <> 'IP' OR (EXISTS (SELECT 1 FROM ipdr x WHERE x.case_id=i1.case_id AND x.public_ip=i1.value)
-                                       AND EXISTS (SELECT 1 FROM ipdr y WHERE y.case_id=i2.case_id AND y.public_ip=i1.value)))
-            GROUP BY i1.kind, i1.value, c2.id, c2.crime_no, c2.station, c2.district""", params)
+    # a link must point at a person: real mobile numbers only (not SMS sender IDs such as AX-AIRTEL), and only
+    # subscriber-side public IPs in both cases (destination IPs are shared platform servers: every Telegram user
+    # "shares" 149.154.167.91). The candidate values are narrowed first, so the self-join stays small.
+    return q(conn, f"""WITH pub AS (SELECT DISTINCT case_id, public_ip FROM ipdr WHERE public_ip IS NOT NULL),
+            mine AS (SELECT DISTINCT i1.kind, i1.value FROM identifiers i1 WHERE {' AND '.join(where)}
+                       AND (i1.kind <> 'PHONE' OR i1.value ~ '^(91)?[6-9][0-9]{{9}}$')
+                       AND (i1.kind <> 'IP' OR EXISTS (SELECT 1 FROM pub WHERE pub.case_id=i1.case_id AND pub.public_ip=i1.value))),
+            shared AS (SELECT m.kind, m.value FROM mine m
+                       WHERE EXISTS (SELECT 1 FROM identifiers x WHERE x.kind=m.kind AND x.value=m.value AND x.case_id<>%s)),
+            -- count each side separately: joining row-to-row would pair e.g. 3014 x 431 rows of one shared IMEI
+            here AS (SELECT i.kind, i.value, count(*) AS n, (array_agg(i.src_table ORDER BY i.id))[1] AS t,
+                            (array_agg(i.src_row_id ORDER BY i.id))[1] AS r
+                     FROM identifiers i JOIN shared s ON s.kind=i.kind AND s.value=i.value WHERE i.case_id=%s GROUP BY 1, 2),
+            there AS (SELECT i.kind, i.value, i.case_id, count(*) AS n, (array_agg(i.src_table ORDER BY i.id))[1] AS t,
+                             (array_agg(i.src_row_id ORDER BY i.id))[1] AS r
+                      FROM identifiers i JOIN shared s ON s.kind=i.kind AND s.value=i.value WHERE i.case_id<>%s
+                        AND (i.kind <> 'IP' OR EXISTS (SELECT 1 FROM pub WHERE pub.case_id=i.case_id AND pub.public_ip=i.value))
+                      GROUP BY 1, 2, 3)
+            SELECT h.kind, h.value, c2.id AS other_case_id, c2.crime_no, c2.station, c2.district,
+                   h.n AS here, th.n AS there, h.t AS t1, h.r AS r1, th.t AS t2, th.r AS r2
+            FROM here h JOIN there th ON th.kind=h.kind AND th.value=h.value JOIN cases c2 ON c2.id=th.case_id""",
+             params + [case_id, case_id, case_id])
 
 
 def _match_rows(conn, ms: list[dict]) -> list[dict]:
