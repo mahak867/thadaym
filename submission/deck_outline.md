@@ -87,7 +87,7 @@ Score-sheet table:
 | Held-out, written independently | 152 | 76% | 86% | 2.6% |
 
 - Tamil / English / Tanglish broken out
-- Median answer about 12 ms on a laptop CPU · a 100,000-row CDR parses in about 7 s · 317 automated tests
+- Median answer about 12 ms on a laptop CPU · a 100,000-row CDR parses in about 7 s · 570+ automated tests
 - Stack: Python, FastAPI, PostgreSQL 16, React, with an optional local open model (Ollama/llama.cpp). Works with no model at all
 - Minimum hardware: 4-core CPU, 8 GB RAM (16 GB with local model), 10 GB disk
 - Closing line: **Every answer traceable to a row. Every row traceable to a hash.**

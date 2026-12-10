@@ -371,13 +371,30 @@ def r_txn_search(res, R, extra=None):
     for k, en, ta in (("min_amount", "min", "குறைந்தபட்சம்"), ("max_amount", "max", "அதிகபட்சம்")):
         if p.get(k):
             crit.append(f"{R.L(en, ta)} {A(p[k])}")
+    if p.get("ref"):
+        crit.append(f"{R.L('reference', 'குறிப்பு எண்')} {p['ref']}")
     cs = ", ".join(crit)
     if not s["total_txns"]:
         return R.L(f"No transactions match ({cs}) in the bank statements of this case (0 matches).", f"({cs}) என்ற நிபந்தனைக்கு பொருந்தும் பரிவர்த்தனைகள் இந்த வழக்கின் வங்கி அறிக்கைகளில் இல்லை (0).")
+    note = ""
+    if p.get("transfers_only"):
+        note = "\n" + R.L(f"(Only transfers of {A(s['transfer_floor'])} or more to a named counterparty are considered; cash, card and small payments are left out.)",
+                         f"({A(s['transfer_floor'])} அல்லது அதற்கு மேற்பட்ட, பெயரிடப்பட்ட எதிர்தரப்புக்கான பரிமாற்றங்கள் மட்டும் கணக்கில் எடுக்கப்பட்டன; ரொக்கம், அட்டை, சிறிய பணம் செலுத்தல்கள் சேர்க்கப்படவில்லை.)")
+    if p.get("extremum") and rows:
+        big = p["extremum"] == "max"
+        lines = []
+        for r in rows:
+            d = R.L("credit", "வரவு") if r["direction"] == "credit" else R.L("debit", "பற்று")
+            ref = f", ref {r['ref']}" if r.get("ref") else ""
+            lines.append(R.L(f"{A(r['amount'])} on {D(r['ts'])}: {d} {'from' if r['direction'] == 'credit' else 'to'} {r['counterparty'] or 'cash'} ({r['mode']}{ref}) in account {r['account']}",
+                             f"{D(r['ts'])} அன்று {A(r['amount'])}: கணக்கு {r['account']} - {d}, {'அனுப்பியவர்' if r['direction'] == 'credit' else 'பெறுபவர்'} {r['counterparty'] or 'ரொக்கம்'} ({r['mode']}{ref})") + R.c(r["_cite"]))
+        head = R.L(f"The {'largest' if big else 'smallest'} single {p.get('direction', 'debit')} among {s['total_txns']} matching transactions ({cs}) is {A(s['extreme_amount'])}:",
+                   f"பொருந்தும் {s['total_txns']} பரிவர்த்தனைகளில் ({cs}) {'மிகப் பெரிய' if big else 'மிகச் சிறிய'} ஒற்றை {R.L('debit', 'பற்று') if p.get('direction', 'debit') == 'debit' else R.L('credit', 'வரவு')} {A(s['extreme_amount'])}:")
+        return head + "\n" + _bul(lines) + note
     head = R.L(f"{s['total_txns']} transactions match ({cs}){_period(R, p)}: total credits {A(s['total_credit'])}, total debits {A(s['total_debit'])}, from {D(s['first_ts'])} to {D(s['last_ts'])}.",
                f"({cs}){_period(R, p)} நிபந்தனைக்கு {s['total_txns']} பரிவர்த்தனைகள் பொருந்துகின்றன: மொத்த வரவு {A(s['total_credit'])}, மொத்த பற்று {A(s['total_debit'])}, {D(s['first_ts'])} முதல் {D(s['last_ts'])} வரை.")
     head += R.c(*(r["_cite"] for r in rows[:2]))
-    return head + "\n" + _bul(_txn_lines(R, rows)) + _more(R, min(len(rows), MAXR), s["total_txns"])
+    return head + "\n" + _bul(_txn_lines(R, rows)) + _more(R, min(len(rows), MAXR), s["total_txns"]) + note
 
 
 def r_rapid_credit_debit(res, R, extra=None):
@@ -391,7 +408,14 @@ def r_rapid_credit_debit(res, R, extra=None):
         m = r["minutes_after_credit"]
         lines.append(R.L(f"Account {r['account']}: credit {A(r['credit_amount'])} at {D(r['credit_ts'])} from {r['credit_from']}; {A(r['amount_moved'])} debited to {r['debit_to'] or 'cash'} at {D(r['debit_ts'])}" + (f", {_hm(R, r['after_credit'])} later" if m is not None else ""),
                        f"கணக்கு {r['account']}: {D(r['credit_ts'])} அன்று {r['credit_from']} இடமிருந்து வரவு {A(r['credit_amount'])}; {D(r['debit_ts'])} அன்று {r['debit_to'] or 'ரொக்கமாக'} {A(r['amount_moved'])} பற்று" + (f", {_hm(R, r['after_credit'])} பிறகு" if m is not None else "")) + R.c(*r["_cites"]))
-    return head + "\n" + _bul(lines) + _more(R, min(len(rows), MAXR), s["pairs"]) + _indicator(R)
+    accl = ""
+    if s.get("by_account"):
+        al = [R.L(f"{x['account']}: {x['pairs']} credit-debit pairs, {A(x['total_moved'])} moved" + (f", fastest hop {x['fastest_minutes']} min" if x.get("fastest_minutes") is not None else ""),
+                  f"{x['account']}: {x['pairs']} வரவு-பற்று இணைகள், {A(x['total_moved'])} நகர்த்தப்பட்டது" + (f", மிக விரைவான இடைவெளி {x['fastest_minutes']} நிமி" if x.get("fastest_minutes") is not None else "")) for x in s["by_account"]]
+        accl = "\n" + R.L(f"Accounts that moved money onward within {s['window_minutes']} minutes of receiving it (largest amount first):",
+                          f"பணம் பெற்ற {s['window_minutes']} நிமிடங்களுக்குள் அதை வெளியே அனுப்பிய கணக்குகள் (அதிக தொகை முதலில்):") + "\n" + _bul(al)
+    lab = "\n" + R.L("Credit-debit pairs in time order:", "வரவு-பற்று இணைகள் (நேர வரிசை):") if accl else ""
+    return head + accl + lab + "\n" + _bul(lines) + _more(R, min(len(rows), MAXR), s["pairs"]) + _indicator(R)
 
 
 def r_round_amounts(res, R, extra=None):
@@ -574,7 +598,8 @@ def r_mule_accounts(res, R, extra=None):
     s, rows = res["summary"], res["rows"]
     if not rows:
         return None
-    head = R.L(f"{s['mule_accounts']} intermediate (possible mule) accounts received money in the trail from {', '.join(s['roots'])} ({s['with_statement']} with a statement in the case):",
+    sk = res["params"].get("skip_first")
+    head = R.L(f"{s['mule_accounts']} intermediate (possible mule) accounts {'downstream of the first receiver ' if sk else ''}received money in the trail from {', '.join(s['roots'])} ({s['with_statement']} with a statement in the case):",
                f"{', '.join(s['roots'])} கணக்கிலிருந்து தொடங்கும் பணப் பாதையில் பணம் பெற்ற {s['mule_accounts']} இடைநிலை (மியூல் சந்தேகத்துக்குரிய) கணக்குகள் ({s['with_statement']} கணக்குகளுக்கு அறிக்கை வழக்கில் உள்ளது):")
     lines = []
     for r in rows[:MAXR]:
@@ -589,10 +614,10 @@ def r_account_flows(res, R, extra=None):
     s, p, rows = res["summary"], res["params"], res["rows"]
     a = p["account"]
     if not rows:
-        return R.L(f"No transfers of {A(s['min_amount'])} or more to or from account {a} were found in the bank statements of this case (0).",
+        return R.L(f"No transfers of {A(s['min_amount'])} or more to or from account {a}{_period(R, p)} were found in the bank statements of this case (0).",
                    f"கணக்கு {a}-க்கு அல்லது அதிலிருந்து {A(s['min_amount'])} அல்லது அதற்கு மேற்பட்ட பரிமாற்றங்கள் இந்த வழக்கின் வங்கி அறிக்கைகளில் இல்லை (0).")
     parts = []
-    for d, en, ta in (("out", f"Account {a} sent money to", f"கணக்கு {a} பணம் அனுப்பிய கணக்குகள்"), ("in", f"Account {a} received money from", f"கணக்கு {a} பணம் பெற்ற கணக்குகள்")):
+    for d, en, ta in (("out", f"Account {a} sent money{_period(R, p)} to", f"கணக்கு {a}{_period(R, p)} பணம் அனுப்பிய கணக்குகள்"), ("in", f"Account {a} received money{_period(R, p)} from", f"கணக்கு {a}{_period(R, p)} பணம் பெற்ற கணக்குகள்")):
         sel = [r for r in rows if r["direction"] == d]
         if not sel:
             continue
@@ -667,6 +692,39 @@ def r_last_known_location(res, R, extra=None):
     return out
 
 
+def r_file_inventory(res, R, extra=None):
+    s, p, rows = res["summary"], res["params"], res["rows"]
+    if not rows:
+        return R.L("No evidence file matching this filter is recorded in the case (0 files).", "இந்த நிபந்தனைக்கு பொருந்தும் சான்றுக் கோப்பு வழக்கில் பதிவாகவில்லை (0).")
+    head = R.L(f"{s['files']} evidence files are recorded in this case; {s['parsed_files']} were parsed: {s['rows_read']} rows read, {s['rows_loaded']} loaded and {s['rows_rejected']} rejected.",
+               f"இந்த வழக்கில் {s['files']} சான்றுக் கோப்புகள் பதிவாகியுள்ளன; {s['parsed_files']} பாகுபடுத்தப்பட்டன: {s['rows_read']} வரிசைகள் படிக்கப்பட்டன, {s['rows_loaded']} ஏற்றப்பட்டன, {s['rows_rejected']} நிராகரிக்கப்பட்டன.")
+    status_ta = {"PARSED": "பாகுபடுத்தப்பட்டது", "NEEDS_OCR": "OCR தேவை", "UNSUPPORTED": "ஆதரிக்கப்படவில்லை", "FAILED": "தோல்வி", "READY": "தயார்"}
+    lines = []
+    for r in rows[:40]:
+        st = R.L(r["status"], status_ta.get(r["status"], r["status"]))
+        if r["rows_read"] is not None:
+            why = ""
+            if r["reject_reasons"]:
+                why = R.L(" (", " (") + "; ".join(f"{x['reason']}: {x['rows']}" for x in r["reject_reasons"]) + ")"
+            detail = R.L(f"{r['rows_read']} rows read, {r['rows_loaded']} loaded, {r['rows_rejected']} rejected{why}",
+                         f"{r['rows_read']} வரிசைகள் படிக்கப்பட்டன, {r['rows_loaded']} ஏற்றப்பட்டன, {r['rows_rejected']} நிராகரிக்கப்பட்டன{why}")
+        else:
+            detail = r["status_reason"] or ""
+            if r["status"] == "NEEDS_OCR":
+                detail = R.L("image-only file without a text layer; OCR is needed before its rows can be read", "உரை அடுக்கு இல்லாத படக் கோப்பு; வரிசைகளைப் படிக்க OCR தேவை")
+            elif r["status"] == "UNSUPPORTED":
+                detail = R.L("file format is not supported; nothing was read from it", "கோப்பு வடிவம் ஆதரிக்கப்படவில்லை; அதிலிருந்து எதுவும் படிக்கப்படவில்லை")
+        lines.append(f"{r['file']} ({r['record_type']}, {r['file_kind']}): {st} - {detail}" + R.c(r["_cite"]))
+    out = head + "\n" + _bul(lines)
+    if s["needs_ocr"]:
+        out += "\n" + R.L(f"Files that need OCR: {', '.join(s['needs_ocr'])}.", f"OCR தேவைப்படும் கோப்புகள்: {', '.join(s['needs_ocr'])}.")
+    if s["unsupported"]:
+        out += "\n" + R.L(f"Unsupported files: {', '.join(s['unsupported'])}.", f"ஆதரிக்கப்படாத கோப்புகள்: {', '.join(s['unsupported'])}.")
+    if s["failed"]:
+        out += "\n" + R.L(f"Files that failed to parse: {', '.join(s['failed'])}.", f"பாகுபடுத்த முடியாத கோப்புகள்: {', '.join(s['failed'])}.")
+    return out
+
+
 def render_default_note(lang: str, number: str) -> str:
     """Shown when no number was given and the case's main CDR target was used."""
     R = Renderer(lang)
@@ -685,7 +743,7 @@ RENDERERS: dict[str, Callable] = {
     "ip_sessions": r_ip_sessions, "cross_case_matches": r_cross_case_matches, "ip_cross_match": r_ip_cross_match,
     "case_overview": r_case_overview, "victim_summary": r_victim_summary, "mule_accounts": r_mule_accounts,
     "account_flows": r_account_flows, "case_info": r_case_info, "related_numbers": r_related_numbers,
-    "last_known_location": r_last_known_location,
+    "last_known_location": r_last_known_location, "file_inventory": r_file_inventory,
 }
 
 

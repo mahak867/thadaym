@@ -261,9 +261,9 @@ def prep_assets():
             im = im.crop((0, top, im.width, im.height))
         im.save(ASSETS / dst, optimize=True)
 
-    crop("real-16-chat-ta.png", "chat-ta.png")
-    crop("real-04-chat-1.png", "chat-en.png")
-    crop("real-04-chat-4.png", "chat-calls.png")
+    crop("real-16-chat-ta.png", "chat-ta.png", top=0)
+    crop("real-04-chat-1.png", "chat-en.png", top=0)
+    crop("real-04-chat-4.png", "chat-calls.png", box=(0, 0, 1258, 645))
     crop("real-05-chat-source.png", "chat-source.png", top=0)  # drawer sits over the header
     crop("real-06-money.png", "money.png")
     crop("real-07a-links.png", "links.png")
@@ -346,7 +346,7 @@ def build_deck():
     picture(s, A("chat-en.png"), 8.5, 1.25, 4.3, 2.4)
     caption(s, 8.5, 3.65, 4.3, "English")
     caption(s, 0.5, 5.3, 7.7, "Tamil answer")
-    chip(s, 0.5, 5.75, 2.3, "Verified 52/52", fill=RGBColor(0x15, 0x80, 0x3D))
+    chip(s, 0.5, 5.75, 2.3, "Verified 74/74", fill=RGBColor(0x15, 0x80, 0x3D))
     chip(s, 2.95, 5.75, 2.3, "Citations [1][2]", fill=NAVY)
     chip(s, 5.4, 5.75, 2.8, "Indicator — verify", fill=SAFFRON)
     textbox(s, 8.5, 4.05, 4.4, 3.2, [
@@ -484,7 +484,7 @@ def build_deck():
             add_runs(p, val, 20, WHITE if ri == 0 else INK, bold=(ri == 0 or ci == 0))
     textbox(s, 0.5, 3.3, 12.3, 3.0, [
         "Tamil / English / Tanglish broken out",
-        "Median answer about 12 ms on a laptop CPU · a 100,000-row CDR parses in about 7 s · 317 automated tests",
+        "Median answer about 12 ms on a laptop CPU · a 100,000-row CDR parses in about 7 s · 570+ automated tests",
         "Stack: Python, FastAPI, PostgreSQL 16, React, with an optional local open model (Ollama/llama.cpp). Works with no model at all",
         "Minimum hardware: 4-core CPU, 8 GB RAM (16 GB with local model), 10 GB disk",
     ], size=20, bullet=True, space_after=9)

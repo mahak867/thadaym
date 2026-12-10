@@ -1,6 +1,8 @@
 """CAF, IPDR, cross-case matching, link graph and case overview tools."""
 from __future__ import annotations
 
+import re
+
 from .common import (P_DATE, P_LIMIT, P_NUMBER, cites_for, district_of, make_result, money, norm_phone, q, to_date,
                      tool, ts_str)
 
@@ -188,6 +190,47 @@ def case_overview(conn, case_id, **_):
     summary["found"] = bool(rows)
     summary["datasets"] = len(rows)
     return make_result("case_overview", {}, summary, rows)
+
+
+# ----------------------------------------------------------------------------- file inventory / import status
+@tool("file_inventory", "Import status of the evidence files of the case: for every file its record type (CDR, IPDR, CAF, BANK, OTHER), "
+      "status (PARSED, NEEDS_OCR, UNSUPPORTED, FAILED, READY), rows read, rows loaded and rows rejected (with the reasons), "
+      "which files need OCR and which file formats are unsupported. Optional filters: `record_type`, `status`.",
+      {"record_type": {"type": "string", "enum": ["CDR", "IPDR", "CAF", "BANK", "OTHER"]},
+       "status": {"type": "string", "enum": ["PARSED", "NEEDS_OCR", "UNSUPPORTED", "FAILED", "READY"]},
+       "limit": P_LIMIT}, [])
+def file_inventory(conn, case_id, record_type=None, status=None, limit=100, **_):
+    where, params, p = ["f.case_id=%s"], [case_id], {}
+    if record_type:
+        where.append("f.record_type=%s"); params.append(str(record_type).upper()); p["record_type"] = str(record_type).upper()
+    if status:
+        where.append("f.status=%s"); params.append(str(status).upper()); p["status"] = str(status).upper()
+    w = " AND ".join(where)
+    files = q(conn, f"SELECT f.* FROM evidence_files f WHERE {w} ORDER BY f.record_type, f.rel_path LIMIT %s", params + [int(limit or 100)])
+    reasons: dict[int, dict[str, int]] = {}
+    if files:
+        for r in q(conn, "SELECT file_id, reason FROM rejected_rows WHERE file_id = ANY(%s)", ([f["id"] for f in files],)):
+            clean = re.sub(r"\s*'[^']*'", "", r["reason"] or "").strip() or "rejected"   # quoted raw cell values stay out of the answer
+            reasons.setdefault(r["file_id"], {}).setdefault(clean, 0)
+            reasons[r["file_id"]][clean] += 1
+    rows = []
+    for f in files:
+        cite = {"table": "evidence_files", "row_id": f["id"], "file": f["rel_path"], "sheet": None, "row_no": None, "page_no": None}
+        rows.append({"file": f["rel_path"], "record_type": f["record_type"], "file_kind": f["file_kind"], "status": f["status"],
+                     "status_reason": f["status_reason"], "rows_read": f["rows_read"], "rows_loaded": f["rows_ok"],
+                     "rows_rejected": f["rows_rejected"],
+                     "reject_reasons": [{"reason": k, "rows": v} for k, v in sorted(reasons.get(f["id"], {}).items(), key=lambda kv: (-kv[1], kv[0]))][:3],
+                     "_cite": cite})
+    parsed = [r for r in rows if r["rows_read"] is not None]
+    summary = {"found": bool(rows), "files": len(rows),
+               "parsed_files": sum(1 for r in rows if r["status"] == "PARSED"),
+               "rows_read": sum(r["rows_read"] for r in parsed), "rows_loaded": sum(r["rows_loaded"] or 0 for r in parsed),
+               "rows_rejected": sum(r["rows_rejected"] or 0 for r in parsed),
+               "files_with_rejections": [r["file"] for r in rows if (r["rows_rejected"] or 0) > 0],
+               "needs_ocr": [r["file"] for r in rows if r["status"] == "NEEDS_OCR"],
+               "unsupported": [r["file"] for r in rows if r["status"] == "UNSUPPORTED"],
+               "failed": [r["file"] for r in rows if r["status"] == "FAILED"]}
+    return make_result("file_inventory", p, summary, rows)
 
 
 # ----------------------------------------------------------------------------- link graph

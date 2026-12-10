@@ -25,7 +25,8 @@ ENTITY_TOOLS = {"number_profile", "top_contacts", "busiest_days", "first_last_ca
 SCAN_NEEDS = {"call_forwarding": ["CDR"], "activity_spikes": ["CDR"], "sims_on_imei": ["CDR"], "txn_search": ["BANK"], "rapid_credit_debit": ["BANK"],
               "round_amounts": ["BANK"], "calls_near_transactions": ["CDR", "BANK"], "money_trail": ["BANK"], "ip_cross_match": ["IPDR"],
               "cross_case_matches": [], "calls_in_window": ["CDR"], "night_activity": ["CDR"], "calls_between": ["CDR"],
-              "victim_summary": ["BANK"], "mule_accounts": ["BANK"], "account_flows": ["BANK"], "case_info": [], "related_numbers": ["CDR"]}
+              "victim_summary": ["BANK"], "mule_accounts": ["BANK"], "account_flows": ["BANK"], "case_info": [], "related_numbers": ["CDR"],
+              "file_inventory": []}
 MAX_ROWS_TO_LLM = 25
 
 

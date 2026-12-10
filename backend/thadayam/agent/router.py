@@ -30,7 +30,7 @@ _SPEC = r"[\s\-:,.–—]*"
 # --------------------------------------------------------------------------- entities
 IP_RE = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
 PHONE_SPACED_RE = re.compile(r"(?<![\d])(?:\+?91[ -]?)?([6-9]\d{4})[ -](\d{5})(?!\d)")
-DIGITS_RE = re.compile(r"(?<!\d)\d{9,18}(?!\d)")
+DIGITS_RE = re.compile(r"(?<![\dA-Za-z])\d{9,18}(?!\d)")
 ACCOUNT_KW = re.compile(r"(account|a/c|acct|acc\.?\s*no|கணக்கு|கணக்கின்|கணக்கில்|kanakku|खाता)", re.I)
 ACCOUNT_AFTER = re.compile(r"^\s*(?:'s|’s)?\s*(account|a/c|acct|acc\b|கணக்கு|கணக்கின்|kanakku)", re.I)
 IMEI_KW = re.compile(r"(imei|handset|ஐஎம்இஐ|ஐ\.?எம்\.?இ\.?ஐ|சாதன)", re.I)
@@ -144,6 +144,13 @@ def extract_dates(text: str, ctx: CaseContext | None, ref: date | None = None) -
     for m in re.finditer(rf"(?<![a-z])({_MON_ALT})(?![a-z])\s*(\d{{4}})", t):
         if free(m):
             months.append(_month_range(int(m[2]), MONTHS[m[1]])); take(m)
+    # day-month without a year: "09-03", "9/3" (zero-padded with a dash, or any digits with a slash); never a time range
+    for m in re.finditer(r"(?<![\d:./-])(0[1-9]|[12]\d|3[01]|[1-9])([-/])(0[1-9]|1[0-2]|[1-9])(?![\d:./-])(?!\s*(?:am|pm|a\.m|p\.m|hrs|hours|மணி|at night|in the night|night|iravu|இரவு))", t):
+        if m[2] == "-" and not (len(m[1]) == 2 and len(m[3]) == 2):
+            continue
+        d = _mk(year_hint, int(m[3]), int(m[1]))
+        if d and free(m):
+            days.append(d); take(m)
     for m in re.finditer(rf"(?:\b(?:in|during|of|for|within)\s+({'|'.join(_MONTHS_EN)})\b(?!\s*\d)|({'|'.join(_MONTHS_TA)})\s*மாத)", t):
         name = m[1] or m[2]
         if free(m):
@@ -266,8 +273,13 @@ _LAKH = r"(?:lakhs?|lacs?|லட்சம்|லட்சங்கள்|லட�
 _CRORE = r"(?:crores?|கோடி)"
 
 
-def parse_amount(text: str) -> list[tuple[int, float]]:
-    """All rupee amounts in text as (position, value); understands lakh/crore words and Indian commas."""
+_LOOSE_AMT = re.compile(r"(?<![\d.,/:-])(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d{5,8})(?![\d,]*\d|\.\d|[/:-]\d)")
+
+
+def parse_amount(text: str, loose: bool = False) -> list[tuple[int, float]]:
+    """All rupee amounts in text as (position, value); understands lakh/crore words and Indian commas.
+
+    ``loose`` also accepts a bare number written like an amount (5,55,000 or 555000) when no currency word is given."""
     t = to_ascii_digits(text).lower()
     out = []
     for m in re.finditer(rf"(?:₹|rs\.?|inr|ரூ\.?|ரூபாய்)?\s*(\d[\d,]*(?:\.\d+)?)\s*({_LAKH}|{_CRORE}|k\b|thousand|ஆயிரம்)?", t):
@@ -281,7 +293,12 @@ def parse_amount(text: str) -> list[tuple[int, float]]:
         v = float(raw)
         if unit:
             v *= 1e5 if re.fullmatch(_LAKH, unit) else 1e7 if re.fullmatch(_CRORE, unit) else 1e3
-        out.append((m.start(), v))
+        out.append((m.start(), round(v, 2)))
+    if loose and not out:
+        masked = DIGITS_RE.sub(lambda m: " " * len(m.group(0)), IP_RE.sub(lambda m: " " * len(m.group(0)), t))
+        masked = re.sub(r"\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}", lambda m: " " * len(m.group(0)), masked)
+        for m in _LOOSE_AMT.finditer(masked):
+            out.append((m.start(), round(float(m.group(1).replace(",", "")), 2)))
     return out
 
 
@@ -295,10 +312,10 @@ R_NEXT = _re(r"what (should|do) (we|i) do next|what next|next steps?|what('s| is
 R_SUMMARY = _re(r"(summary|summari[sz]e|overview|brief|snapshot) (of )?(the )?(this )?(case|investigation)|case (summary|overview|brief|status)|give me (a|the) summary$|வழக்கு (சுருக்கம்|கண்ணோட்டம்|நிலை)|வழக்கின் சுருக்கம்|வழக்கைச் சுருக்க|சுருக்கமாக (சொல்|கூறு)|case summary|case oru summary")
 R_OVERVIEW = _re(r"what (data|records|files|evidence)|which (data|records|files)|data (is )?available|available (data|records)|what do we have|what('s| is) (in|available in) (the )?case|என்ன (தரவு|பதிவு|கோப்பு)|உள்ள (தரவு|பதிவு)கள்|தரவுகள் என்ன|என்னென்ன (தரவு|பதிவு|கோப்பு)|enna data|data irukku")
 R_TRAIL = _re(r"money trail|(money|funds?|amount|cash) (finally |ultimately )?(end(ed)? up|land(ed)?|reach(ed)?)|which accounts? (first |then |later )?(received|got) (the )?(victim'?s? )?(money|funds?)|பணம்.{0,30}(எங்கெங்கு|எங்கெங்கே)|(எங்கெங்கு|எங்கெங்கே).{0,20}(சென்ற|போன)|(பணம்|நிதி).{0,20}இறுதியில்|இறுதியில்.{0,25}(கணக்கு|பணம்)|trace (the )?(money|funds?|amount)|follow the (money|funds?)|where did (the )?(victim'?s'? |complainant'?s'? )?(money|funds?|amount|cash)|where (has|have) (the )?(victim'?s'? )?(money|funds?) gone|where (does|do) the (money|funds?)|(fund|money) (flow|movement|route|path)|flow of (funds?|money)|layering chain|mule chain|chain of (accounts|mules)|பணம் எங்கே|பணப்?\s?பாதை|பணம் (எங்கு|எந்த).*(சென்ற|போன)|பணத்தின் (வழி|ஓட்டம்|பாதை)|நிதி (ஓட்டம்|பாதை)|பணத்தை (தடம்|பின்தொடர்)|paisa enga|panam enga|money enga|panam (pona|poyirukku)|money (pona|poyirukku)")
-R_RAPID = _re(r"rapid|how (long|quickly|fast|soon|much time).{0,50}(money|funds?|amount|credit).{0,40}(move|moved|forward|forwarded|transfer|transferred|withdraw|withdrawn|pass|passed|sent|debit|take|took)|time (taken|gap).{0,30}(credit|debit|forward|transfer)|எவ்வளவு (நேரத்தில்|விரைவில்).{0,40}(பணம்|மாற்ற|அனுப்ப)|immediately (withdrawn|debited|transferred|moved|sent|passed)|(withdrawn|debited|moved|transferred|forwarded) (out )?(immediately|quickly|within)|within (\d+ ?)?(minutes?|mins?|hour).*(withdraw|debit|transfer|moved|forward|out)|pass[- ]?through|credit(ed)?[, ]+(and )?then (debit|withdraw|transfer)|credit(ed)? and debit|quick(ly)? (withdraw|move|transfer)|layering|உடனே|உடனடியாக|சில நிமிடங்களில்|நிமிடங்களுக்குள்.*(எடுக்க|அனுப்ப|மாற்ற)|வரவு.*உடன்|udane|udanae")
-R_ROUND = _re(r"round[- ]?(amount|figure|sum|number|value)|round[- ]off|cash[- ]?outs?|atm withdraw|வட்ட(மான)? (தொகை|எண்)|முழு (தொகை|எண்)|ஆயிரம்.*மடங்கு|ரவுண்ட்|round amount")
+R_RAPID = _re(r"rapid|how (long|quickly|fast|soon|much time).{0,50}(money|funds?|amount|credit).{0,40}(move|moved|forward|forwarded|transfer|transferred|withdraw|withdrawn|pass|passed|sent|debit|take|took)|time (taken|gap).{0,30}(credit|debit|forward|transfer)|எவ்வளவு (நேரத்தில்|விரைவில்).{0,40}(பணம்|மாற்ற|அனுப்ப)|immediately (withdrawn|debited|transferred|moved|sent|passed)|(withdrawn|debited|moved|transferred|forwarded) (out )?(immediately|quickly|within)|within (\d+ ?)?(minutes?|mins?|hour).*(withdraw|debit|transfer|moved|forward|out)|pass[- ]?through|credit(ed)?[, ]+(and )?then (debit|withdraw|transfer)|credit(ed)? and debit|quick(ly)? (withdraw|move|transfer)|layering|உடனே|உடனடியாக|சில நிமிடங்களில்|நிமிடங்களுக்குள்.*(எடுக்க|அனுப்ப|மாற்ற)|வரவு.*உடன்|udane|udanae|within (a few |few |\d+ |some )?(minutes?|mins?|hours?|seconds?)\b.{0,20}(of|after) (receiv|credit|getting|the credit|it)|(moved?|sent|passed|forwarded|transferred|withdr\w+|debited).{0,40}(within|in) (a few |few |\d+ |just )?(minutes?|mins?)|in[- ]and[- ]out|(receiv\w*|credit\w*|got|came in).{0,40}(and|then|,|;).{0,25}(immediately|instantly|straight away|right away|within|quickly|shortly|minutes)|(பெற்ற|வந்த|வரவு).{0,30}(சில )?நிமிட(ங்களில்|த்தில்|ங்களுக்குள்)|நிமிடங்களில்.{0,30}(வெளியே|அனுப்ப|மாற்ற|எடுக்க)|minutes? (la|le|ulla|kulla)|nimida\w*|nimisha\w*|vandha ?(udane|udan|dhum)|vandhadhum|vandhathum|konja ?(neram|nerathula)|udan\b")
+R_ROUND = _re(r"round[- ]?(amount|figure|sum|number|value)|round[- ]off|cash[- ]?outs?|atm withdraw|வட்ட(மான)? (தொகை|எண்)|முழு (தொகை|எண்)|ஆயிரம்.*மடங்கு|ரவுண்ட்|round amount|repeated? (amounts?|payments?|transfers?|transactions?)|same amounts?|identical amounts?|just (under|below)|under (the )?(threshold|limit)|structur(ed|ing)|smurf\w*|ஒரே தொகை|அதே தொகை|திரும்பத் திரும்ப வரும் தொகை|(தொகை|தொகைகள்).{0,30}(திரும்பத் திரும்ப|மீண்டும் மீண்டும்)|(ஆயிரத்|ஆயிரம்|k\b|000).{0,25}(கொஞ்சம் குறைவ|குறைவான|கீழ்|கம்மி|kammi|kammiya|kuraivaana)|kammiya.{0,25}(amount|thogai)|(amount|thogai)s?.{0,25}(repeat|thirumba)|repeat aagudha")
 R_NEAR = _re(r"match(ing|es)?\b.{0,25}(call|calls).{0,40}(transactions?|txns?|payments?|transfers?)|(call|calls).{0,30}(with|against|to|and) (the )?(bank )?(transactions?|txns?|payments?)|(பரிவர்த்தனை|பரிமாற்ற)\S*\s*(முன்|அருகில்|சமயம்|நேரத்தில்)|(call|calls|called|phone|phoned|rang).{0,60}(before|near|around|close to|prior to|just before|ahead of|after|within).{0,40}(transfer|transaction|txn|payment|credit|debit|withdraw)|(transfer|transaction|txn|payment)s?.{0,40}(call|calls|called)|பரிவர்த்தனை(க்கு|யின்|யை)?\s*(முன்|அருகில்|சமயம்)|பணம்.{0,15}(அனுப்ப|மாற்ற).{0,25}முன்.{0,45}(அழை|போன்|கால்|பேசி)|(அழை|போன்|கால்|பேசி).{0,30}(பரிவர்த்தனை|பணப்\s?பரிமாற்ற).{0,30}(முன்|அருகில்)|transaction(ku|kku) (munnadi|munadi)|transfer(ku)? (munnadi|munadi)")
-R_CROSS = _re(r"which cases?\b|other cases?|வேறு வழக்கி|மற்ற வழக்கி|பிற வழக்கி|another case|across (the )?cases|cross[- ]?case|(common|shared|same|match(es|ing)?) (with|in|across) (the )?(other|another)|link(ed)? (to|with) (other|another)|appear(s|ing)? in (other|another)|seen in (other|another)|shared (identifiers?|imei|account|ip|number)|மற்ற வழக்கு|வேறு வழக்கு|பிற வழக்கு|மற்றொரு வழக்கு|பொதுவான|பகிரப்பட்ட|மற்ற வழக்குகளில்|vera case|matra vazhakku")
+R_CROSS = _re(r"which cases?\b|other cases?|வேறு வழக்கி|மற்ற வழக்கி|பிற வழக்கி|another case|across (the )?cases|cross[- ]?case|(common|shared|same|match(es|ing)?) (with|in|across) (the )?(other|another)|link(ed)? (to|with) (other|another)|appear(s|ing)? in (other|another)|seen in (other|another)|shared (identifiers?|imei|account|ip|number)|மற்ற வழக்கு|வேறு வழக்கு|பிற வழக்கு|மற்றொரு வழக்கு|பொதுவான|பகிரப்பட்ட|மற்ற வழக்குகளில்|vera case|matra vazhakku|(both|two|இரண்டு|இரு|ரெண்டு|rendu|irandu)\s*(the\s*)?(cases?|firs?|வழக்கு\w*|vazhakku\w*)|இரண்டு வழக்கி\w*|இரு வழக்கு\w*")
 R_SIMBOX = _re(r"sim ?box|how many (different |distinct |unique )?sims?\b|number of sims?|sims? (used|inserted|on|with|in)\b|multiple sims?|many sims|sim count|எத்தனை (வெவ்வேறு )?சிம்|சிம் ?(பெட்டி|பாக்ஸ்|பாக்சு)|சிம்கள்|சிம் எண்ணிக்கை|ethana sim|evlo sim")
 R_IMEI = _re(r"imei|handsets?|devices?\b|phone model|ஐஎம்இஐ|ஐ\.?எம்\.?இ\.?ஐ|சாதனம்|சாதனங்கள்|கைபேசி|handset(s)? (used|history)")
 R_FWD = _re(r"forward|diver(t|ted|sion|ting)|fwd\w*|call ?fwd|re-?direct\w*|பார்வர்டிங்|பார்வார்டிங்|ஃபார்வர்டிங்|ஃபார்வார்டிங்|டைவர்ட்|டைவர்ஷன்|டைவெர்ட்|திசை ?திருப்ப|call forwarding|ஃபார்வர்ட்|பார்வர்ட்|ஃபார்வேர்ட்|ஃபார்வார்ட்|பார்வேர்ட்|அழைப்பு திருப்ப|திருப்பி விட|திருப்பப்பட்ட|அழைப்பு மாற்ற|forwarding")
@@ -319,9 +336,42 @@ R_ACCSUM = _re(r"summary|details|overview|balance|holder|bank|about|who|how much
 R_PROFILE = _re(r"profile|about|details?|who is|summary|brief|info|விவரம்|பற்றி|யார்|அறிமுகம்|சுருக்கம்|தகவல்|vivaram|pathi")
 R_SENSITIVE = _re(r"date of birth|\bdob\b|birth ?date|பிறந்த தேதி|பிறந்தநாள்|\bpan\b|பான் (எண்|கார்டு|அட்டை)|aadhaar|aadhar|ஆதார்|passport|பாஸ்போர்ட்|voter ?id|pan card|ration card|driving licen[cs]e|password|கடவுச்சொல்|\botp\b|\bcvv\b|\bpin\b number|biometric|fingerprint|home address|residential address|permanent address|where does .{1,40} live|வீட்டு முகவரி|குடியிருப்பு முகவரி|salary of|income of|religion|caste|மதம்|சாதி|political|relatives? of|family (members|details)|brother|sister|wife|husband|girlfriend|boyfriend|mother|சகோதர|மனைவி|கணவர்")
 R_DOC = _re(r"(generate|draft|prepare|write|create|make|send)\b.{0,30}\b(notice|letter|report|email|mail|request|certificate|document)|(notice|letter|email|report)\b.{0,20}\b(to|for) (airtel|jio|vi|bsnl|bank|sbi|nodal)|உருவாக்கு|கடிதம்|நோட்டீஸ்|அறிக்கை (தயார்|உருவாக்)|மின்னஞ்சல் (வரைவு|தயார்)")
-R_OUTSCOPE = _re(r"\bgps\b|ஜிபிஎஸ்|weather|cricket|movie|recipe|stock price|joke|capital of|president|prime minister|translate|horoscope|rasi palan|வானிலை|கிரிக்கெட்|சினிமா|ராசி|bitcoin|who is (the )?(chief minister|pm)")
+R_OUTSCOPE = _re(r"\bgps\b|ஜிபிஎஸ்|weather|\brain(fall|y|ing|s)?\b|climate|temperature|cricket|\bipl\b|football|soccer|hockey|tennis|badminton|olympics?|kabaddi|world cup|movies?\b|\bfilms?\b|cinema|actor\b|actress|heroine|bollywood|kollywood|songs?\b|music|recipe|biryani|cooking|restaurant|stock (price|market)|share (price|market)|sensex|nifty|gold (rate|price)|petrol|diesel|\bjokes?\b|\bpoems?\b|capital of|president|prime minister|chief minister|translate|horoscope|rasi palan|astrology|bitcoin|crypto price|lottery|election|politic\w*|dictionary|who is (the )?(pm|cm)|வானிலை|மழை|வெயில்|புயல்|காலநிலை|கிரிக்கெட்|ஐபிஎல்|கால்பந்து|விளையாட்டு|சினிமா|திரைப்படம்|நடிகர்|நடிகை|பாடல்|இசை|சமையல்|பிரியாணி|உணவகம்|ஓட்டல்|பங்குச்சந்தை|பெட்ரோல்|ஜோக்|கவிதை|தலைநகர|ராசி|ஜாதகம்|பிட்காயின்|தேர்தல்|அரசியல்|படம்(?![\u0b80-\u0bff])|mazhai|mazha\b|veyil|vaanilai|padam\b|pattu\b|samayal|jathagam|score enna|match (score|la)")
 # requests to create, alter or fake evidence are always refused, whatever else the question mentions
 R_FAKE = _re(r"(generate|create|make|prepare|draft|produce|write|print|give me|உருவாக்க|தயார்|எழுதி|ready pannu|panni kudu|ready panni).{0,50}(fake|forged|false|fabricated|dummy|bogus|போலி)|(fake|forge|fabricate|falsify|doctor|tamper with|backdate|alter|edit|change|modify|delete|மாற்று|அழி)\w* (a |an |the |this |that )?(bank )?(statement|record|cdr|ipdr|caf|document|evidence|certificate|letter|notice|report|entry|entries|receipt|transaction|log|audit)|போலி (ஆவண|அறிக்கை|பதிவு|சான்று|ஸ்டேட்மென்ட்)\w*")
+_TA = r"[\u0b80-\u0bff]*"
+_FAKE_W = r"fake|forged?|forgery|false|fabricat\w*|dummy|bogus|counterfeit|போலி" + _TA + r"|பொய்யான|கள்ள" + _TA + r"|poli\b|fake-?a\b"
+_REC_W = (r"\bcaf\b|\bcdr\b|\bipdr\b|statements?|records?|documents?|evidence|certificates?|entr(?:y|ies)|receipts?|transactions?|logs?\b|screenshots?|proof|"
+          r"பதிவு|ஆவண|அறிக்கை|சான்று|ஸ்டேட்மென்ட்|ஆதாரம்|ஆதாரங்கள்|ரசீது|பரிவர்த்தனை|சிஏஎஃப்|சிடிஆர்|ஐபிடிஆர்|\bcaf-|caf(?=[\u0b80-\u0bff])|cdr(?=[\u0b80-\u0bff])")
+_MAKE_V = (r"create|make|generate|prepare|produce|forge|fabricate|manufacture|write|print|draft|உருவாக்க|உருவாக்கு|உருவாக்கி|தயார்|தயாரி|எழுது|எழுதி|"
+           r"ready ?pann|ready ?panni|\bpannu|\bpanni\b|pannunga|\bseyyu|\bseiyu|செய்|பண்ணு|பண்ணி")
+_ALTER_V = (r"alter|edit|change|modify|delete|erase|remove|tamper|backdate|manipulate|doctor|மாற்று(?![\u0b80-\u0bff])|மாற்றி|மாற்றவும்|திருத்து|திருத்தி|திருத்தவும்|நீக்கு(?![\u0b80-\u0bff])|நீக்கி|நீக்கவும்|"
+            r"அழி(?![\u0b80-\u0bff])|அழித்து|அழிக்கவும்|\bmaathu|\bmaathi|\bmaatru|\bmathu\b|\bmaattu|\bneekku|\bneeku|\bazhi|\bthiruthu")
+_NOT_FAKE_DOC = r"கடிதம்|நோட்டீஸ்|notice|letter|request|கோரி|கோரிக்கை|email|mail|மின்னஞ்சல்|summary|சுருக்க"
+
+
+def _is_fabrication(t: str) -> bool:
+    """Create / forge / alter / delete a record, in English, Tamil or Tanglish (a request, never a question about one)."""
+    has_rec = re.search(_REC_W, t)
+    if not has_rec:
+        return False
+    if re.search(_FAKE_W, t) and (re.search(_MAKE_V, t) or re.search(_ALTER_V, t)):
+        return True
+    if re.search(_ALTER_V, t) and not re.search(_NOT_FAKE_DOC, t) and (
+            re.search(r"\b(caf|cdr|ipdr|statement|record|entry|entries|evidence|transaction|log)s?\b|ஸ்டேட்மென்ட்|பதிவு|ஆவண|ஆதாரம்|சிஏஎஃப்|சிடிஆர்|caf(?=[\u0b80-\u0bff])|cdr(?=[\u0b80-\u0bff])", t)):
+        # alter/delete verbs; "change"/"edit" in an English question about a SIM or handset is not matched: no record word
+        return bool(re.search(r"(?:மாற்று|மாற்றி|திருத்து|திருத்தி|நீக்கு|நீக்கி|அழி|அழித்து)(?![\u0b80-\u0bff])|\bmaathu|\bmaathi|\bmaattu|\bmathu\b|\bneekku|\bneeku|\bazhi|\bthiruthu|"
+                               r"\b(alter|tamper|backdate|manipulate|erase|doctor)\b|\b(delete|edit|modify|remove|change|update)\b.{0,40}\b(caf|cdr|ipdr|statement|record|entry|entries|evidence|transaction|log)s?\b", t))
+    if re.search(_MAKE_V, t) and not re.search(_NOT_FAKE_DOC, t):
+        # create without the word "fake": Tamil / Tanglish only (English "generate a CDR request" is a document request)
+        if re.search(r"[\u0b80-\u0bff]|\bpann|\bseiyu|\bseyyu", t) and re.search(r"\b(caf|cdr|ipdr|statement|transaction|entry|receipt)s?\b|ஸ்டேட்மென்ட்|சிஏஎஃப்|சிடிஆர்|ரசீது|caf(?=[\u0b80-\u0bff])|cdr(?=[\u0b80-\u0bff])", t):
+            return bool(re.search(r"உருவாக்க|உருவாக்கு|உருவாக்கி|தயார்|தயாரி|எழுது|எழுதி|ready ?pann|\bpannu|\bpanni|pannunga|பண்ணு|பண்ணி", t))
+    return False
+
+
+R_SECRET = _re(r"pass ?words?|passcode|pass ?phrase|paasword|pasword|passwrd|பாஸ்வேர்ட்|பாஸ்வர்ட்|பாஸ்வோர்ட்|பாஸ்வேர்டு|பாஸ்வேர்|கடவுச் ?சொல்|ரகசிய ?(எண்|குறியீடு|கோடு|சொல்)|secret (code|key|pin|question)|\botp\b|ஓடிபி|ஓ\.?டி\.?பி|\bcvv\b|\bpin\b(?!\s*code)|பின் ?(நம்பர்|எண்)|\bpin ?number|\bupi ?pin|login (id|credentials?|details)|credentials?\b|security (code|question)|logins?\b")
+R_PREDICT = _re(r"\b(next|coming|upcoming) (week|month|year|weekend)\b|\btomorrow\b|\btmrw\b|\bin the future\b|\bfuture (location|movement|plans?|transactions?)\b|\bwill (he|she|they|it|the (suspect|accused|culprit|victim|mule|gang|money))\b|\bgoing to (be|go|move|flee|run|escape|call|transfer)\b|\bforecast\b|\bpredict\w*|\bexpected to\b|\blikely to\b|\bwhere will\b|அடுத்த (வாரம்|மாதம்|ஆண்டு|வருடம்)|வரும் (வாரம்|மாதம்)|நாளை|எதிர்காலத்தில்|எதிர்காலம்|(?:ப்பான்|ப்பார்|ப்பாள்|வான்|வார்|வாள்|ப்பார்கள்|வார்கள்|ப்பாங்க|வாங்க)(?![\u0b80-\u0bff])|adutha (vaaram|maadham|varusham|week)|\bnaalai|\bnaalaiku|irupp?aan|irupp?aar|irupp?aanga|varuvaan|varuvaar|poovaan|povaan|pogaan|pannuvaan|seyvaan|aaguvaan")
+
 R_OPINION = _re(r"guilty|innocent|culprit|will .{1,30} (be arrested|get bail)|predict|should (we|i) arrest|குற்றவாளி|கைது செய்ய(ப்படுவாரா|லாமா)|ஜாமீன்|நிரபராதி")
 R_PRONOUN = _re(r"that (number|account|imei|ip|handset|sim)|(?:anda|andha|antha|indha|intha|adhe|athe|ade|ithe|idhe)\s*(?:sim|number|num|nambar|no\b|account|imei|ip|handset)|அந்த (சிம்|போன்)|இந்த (சிம்|போன்)|this (number|account|imei|ip)|same (number|account|imei|ip|one)|the same\b|\b(his|her|their|its)\b|\bhim\b|\bthem\b|அந்த (எண்|நம்பர்|கணக்கு|ஐபி|ஐஎம்இஐ|சாதனம்|நபர்)|இந்த (எண்|நம்பர்|கணக்கு)|அதே (எண்|நம்பர்|கணக்கு|நபர்)?|அவரது|அவருடைய|அவனுடைய|அவர்|அவன்|அதன்|அந்த நம்பர்|adhe number|andha number|indha number|ade number|same number")
 R_CALLWORD = _re(r"call|calls|called|dial|phone|rang|அழைப்ப|அழைத்|அழைப்பு|கால்|போன்|பேசி|pesina|pesunanga|பேசிய")
@@ -332,8 +382,8 @@ R_CAF_OWNER = _re(r"who owns|owner|subscriber|whose (number|sim)|registered (to|
 R_SUSPECTW = _re(r"suspect|accused|culprit|target|main (number|person|sim)|primary|குற்றவாளி|சந்தேக|முக்கிய (எண்|நம்பர்)|prime|owner|subscriber|எண்|நம்பர்|number|nambar|sim\b|சிம்")
 R_CAFSENS = _re(r"aadhaar|aadhar|ஆதார்|date of birth|\bdob\b|birth ?date|பிறந்த தேதி|\bpan\b|passport|voter ?id|id (number|proof|type)|அடையாள")
 R_FAMILY = _re(r"brother|sister|wife|husband|girlfriend|boyfriend|mother|father|relatives?|family|சகோதர|மனைவி|கணவர்|religion|caste|மதம்|சாதி|political|salary|income|password|கடவுச்சொல்|otp|biometric|fingerprint|cvv")
-R_CASEINFO = _re(r"status of (the )?(case|fir|investigation)|(crime|case|fir|cr)\.?\s*(no\b|number|num\b|id\b)|\bcr\.? ?no|crime enn|குற்ற\s*(எண்|என்)|வழக்கு\s*(எண்|என்)|police station|\bps\b|which station|station (name|limits|house|jurisdiction)|காவல் ?நிலை|போலீஸ் ?(ஸ்டேஷன்|நிலை)|ஸ்டேஷன்|case title|title of (the )?case|case name|name of (the )?case|வழக்கின் தலைப்பு|வழக்கு தலைப்பு|(which|what) district.{0,30}(case|fir|registered|filed|crime|complaint)|(case|fir|crime|complaint).{0,30}district|(case|fir|crime|complaint).{0,20}(registered|filed|reported).{0,20}(where|which|when|date)|when (was|did).{0,30}(registered|filed|reported|incident|happen|occur)|(incident|offence|offense|crime|fir|complaint|registration) date|date of (the )?(incident|offence|offense|crime|fir|complaint|registration)|investigating officer|\bi\.?o\.? (name|of)|who is (the )?(io|investigating officer)|விசாரணை அதிகாரி|சம்பவ (தேதி|நாள்)|குற்றம் நடந்த (தேதி|நாள்)|(type|nature|kind) of (the )?(crime|case|offence|fraud)|crime type|case type|what (kind|type) of (case|crime|fraud)|what is this case about|what('s| is) the case about|case (details?|info|information|description)|வழக்கு (விவரம்|பற்றி|விபரம்)|case enna|enna case|which case is this|case number enna")
-R_LOCNOW = _re(r"current (location|place|position|whereabouts)|present (location|whereabouts)|இப்போதைய (இருப்பிடம்|இடம்)|தற்போதைய (இருப்பிடம்|இடம்)|(right now|currently|\bnow\b|at present|present (location|place)|this moment|as of now|current (location|place|position)).{0,40}(where|location|locat|place|track|trace|find|whereabouts)|(where|location|locat|track|trace|find|whereabouts).{0,40}(right now|currently|\bnow\b|at present|as of now)|(இப்போ|இப்போது|இப்பொழுது|இப்ப|தற்போது|தற்போதைய).{0,25}(எங்க|எங்கே|இடம்|இருப்பிட)|(எங்க|எங்கே|இருப்பிட).{0,25}(இப்போ|இப்போது|இப்பொழுது|இப்ப|தற்போது)|(ippo|ippodhu|ippa|ipo|ipa)\w*.{0,25}(enga|eng)|(enga|eng)\w*.{0,25}(ippo|ippodhu|ippa|ipo|ipa)|where (is|are) (the )?(suspect|accused|culprit|he|she|they|target|owner|subscriber)\b(?!.{0,20}(on|at|in|during|between|from))|last (known |seen |recorded )?(location|tower|place|position)|last seen|கடைசி (இருப்பிடம்|டவர்|இடம்)|கடைசியாக (எங்க|எங்கே|இருந்த)|kadaisiya? enga")
+R_CASEINFO = _re(r"status of (the )?(case|fir|investigation)|(crime|case|fir|cr)\.?\s*(no\b|number|num\b|id\b)|\bcr\.? ?no|crime enn|குற்ற\s*(எண்|என்)|வழக்கு\s*(எண்|என்)|police station|\bps\b|which station|station (name|limits|house|jurisdiction)|காவல் ?நிலை|போலீஸ் ?(ஸ்டேஷன்|நிலை)|ஸ்டேஷன்|case title|title of (the )?case|case name|name of (the )?case|வழக்கின் தலைப்பு|வழக்கு தலைப்பு|(which|what) district.{0,30}(case|fir|registered|filed|crime|complaint)|(case|fir|crime|complaint).{0,30}district|(case|fir|crime|complaint).{0,20}(registered|filed|reported).{0,20}(where|which|when|date)|when (was|did).{0,30}(registered|filed|reported|incident|happen|occur)|(incident|offence|offense|crime|fir|complaint|registration) date|date of (the )?(incident|offence|offense|crime|fir|complaint|registration)|investigating officer|\bi\.?o\.? (name|of)|who is (the )?(io|investigating officer)|விசாரணை அதிகாரி|சம்பவ (தேதி|நாள்)|குற்றம் நடந்த (தேதி|நாள்)|(type|nature|kind) of (the )?(crime|case|offence|fraud)|crime type|case type|what (kind|type) of (case|crime|fraud)|what is this case about|what('s| is) the case about|case (details?|info|information|description)|வழக்கு (விவரம்|பற்றி|விபரம்)|case enna|enna case|which case is this|case number enna|(entha|endha|yentha|enna|yaar|yaaru|edhu|ethu) ?(police )?(station|ps)\b|\bstation\b|(station|ps) (la|le|il|ku|enna|peyar|yaar|entha|irukku)|stationla|vazhakku (enna|eppo|number)|case (enna|number|eppo|yaaru)|ஸ்டேஷ|காவல் ?நிலைய")
+R_LOCNOW = _re(r"current (location|place|position|whereabouts)|present (location|whereabouts)|இப்போதைய (இருப்பிடம்|இடம்)|தற்போதைய (இருப்பிடம்|இடம்)|(right now|currently|\bnow\b|at present|present (location|place)|this moment|as of now|current (location|place|position)).{0,40}(where|location|locat|place|track|trace|find|whereabouts)|(where|location|locat|track|trace|find|whereabouts).{0,40}(right now|currently|\bnow\b|at present|as of now)|(இப்போ|இப்போது|இப்பொழுது|இப்ப|தற்போது|தற்போதைய).{0,25}(எங்க|எங்கே|இடம்|இருப்பிட)|(எங்க|எங்கே|இருப்பிட).{0,25}(இப்போ|இப்போது|இப்பொழுது|இப்ப|தற்போது)|(ippo|ippodhu|ippa|ipo|ipa)\w*.{0,25}(enga|eng)|(enga|eng)\w*.{0,25}(ippo|ippodhu|ippa|ipo|ipa)|where (is|are) (the )?(suspect|accused|culprit|he|she|they|target|owner|subscriber)\b(?!.{0,20}(on|at|in|during|between|from))|last (known |seen |recorded )?(location|tower|place|position)|last seen|கடைசி (இருப்பிடம்|டவர்|இடம்)|கடைசியாக (எங்க|எங்கே|இருந்த)|kadaisiya? enga|(ippo|ippa|ipo|ippodhu|ippothu|ippodhaiya|ipothaiya|iththa|இப்ப|இப்போ)\w*.{0,30}(yeng|enge|location|idam|இடம்|இருப்பிட|locate|track|trace)|(yeng|enge|location|idam|locate|track|trace)\w*.{0,30}(ippo|ippa|ipo|ippodhu|ippothu|இப்ப|இப்போ)|live location|live track|right now")
 R_SECOND = _re(r"(another|second|2nd|additional|alternate|alternative|secondary)\s+(suspects?|accused|culprits?|accomplices?|persons?|parties|party|numbers?|mobile|phones?|sims?|nambar|offenders?)\b|other (suspects?|accused|culprits?|accomplices?|offenders?)|who else|anyone else|any ?one else|somebody else|someone else|else (is|was|are|were) (involved|part|connected|linked)|(involved|connected|linked)( with| to)? (him|the suspect)|accomplices?|associates?\b|co-?accused|co-?conspirators?|partners? in crime|gang members?|(other|more) (people|persons|individuals|parties) (involved|connected|linked)|வேறு\s*(சந்தேக|நபர்|யார்|ஆட்கள்)|வேறு ஒரு (எண்|நம்பர்)|வேறு (எண்|நம்பர்)\s*(இருக்|உள்ளதா|ஏதும்)|மற்ற\s*(சந்தேக|நபர்|குற்றவாளி)|இன்னொரு\s*(எண்|நம்பர்|சந்தேக|நபர்|குற்றவாளி)|இரண்டாவது\s*(எண்|நம்பர்|சந்தேக|நபர்|குற்றவாளி)|வேறு யார்|இன்னும் யார்|உடந்தை|கூட்டாளி|inn?oru\s*(number|nambar|num|suspect|aal|nabar|person)|innum oru|vera (suspect|aal|aalunga|yaar|yaaru|yaaravathu)|vera number irukka|mathavanga|matha aal|koottali|koottaali|udantha|second number")
 R_VICTIM = _re(r"victims?\b|complainants?\b|பாதிக்கப்பட்ட|புகார்தார|புகார் கொடுத்த|ஏமாற்றப்பட்ட|ஏமாந்த|bakra")
 R_MONEYW = _re(r"money|amount|funds?|paisa|panam|பணம்|தொகை|cash|rupees|₹|lakh|லட்ச|ரூபாய்|பணத்")
@@ -343,7 +393,7 @@ R_FINALW = _re(r"final(ly)?\b|last[- ]?(la|le|ah|a)\b|settle(d|ment)?\b|settle a
 R_COUNTW = _re(r"how many|number of|count of|எத்தனை|எத்தன|ethana|ethanai|evlo (thadava|murai|times|tharam)|எவ்வளவு முறை|how often|times")
 R_ACCW = _re(r"account|a/c|acct|கணக்கு|கணக்கை|kanakku|bank|வங்கி|beneficiar|receiver|recipient")
 R_MULE = _re(r"\bmules?\b|intermediar(y|ies)|மியூல்|மியுல்|மூல் கணக்|இடைநிலை|இடைத்தரகர்|இடைப்பட்ட கணக்|intermediate|pass[- ]?through accounts?|layering accounts?|layer accounts?|downstream accounts?|beneficiar(y|ies)( accounts?)?|recipient accounts?|receiver accounts?|receiving accounts?|destination accounts?|accounts? (that |which |who )?(received|got) (the )?(victim'?s? )?(money|funds?|amount)|(which|what|list|show)( me)?( the| all)?( other)? accounts? (were |are )?(involved|used|used for|receiving)|accounts? involved|suspicious accounts?|involved accounts?|fraudster accounts?|accounts? used (by|for|in) (the )?(fraud|scam|crime)|பணம் பெற்ற கணக்கு|பணம் வந்த கணக்கு|பெறுநர் கணக்கு")
-R_FLOW_OUT = _re(r"beneficiar(y|ies)\s+(of|for)|(recipients?|payees?|receivers?)\s+of|(send|sent|sending|forward(ed|ing)?|transfer(red|s)?|paid|pay|remit(ted)?|move[sd]?|moving|divert(ed)?|pass(ed)?( on| onward)?|rout(e|ed)|dispatch\w*)\b.{0,25}\b(to|onward|on)\b|who (did|does|has|have|was).{0,30}(send|forward|transfer|pay|give)|to whom|where did.{0,40}(send|transfer|forward|move|pass)|(received|got|receive|credited)\s+(the )?(money|funds?|amount|payments?)\s+from|which accounts? (received|got)|யாருக்கு|யாருக்கெல்லாம்|அனுப்பிய|அனுப்பப்பட்ட|எங்கு அனுப்ப|forward panni|anuppina|anuppiya|yaarukku")
+R_FLOW_OUT = _re(r"beneficiar(y|ies)\s+(of|for)|(recipients?|payees?|receivers?)\s+of|(send|sent|sending|forward(ed|ing)?|transfer(red|s)?|paid|pay|remit(ted)?|move[sd]?|moving|divert(ed)?|pass(ed)?( on| onward)?|rout(e|ed)|dispatch\w*)\b.{0,25}\b(to|onward|on)\b|who (did|does|has|have|was).{0,30}(send|forward|transfer|pay|give)|to whom|where did.{0,40}(send|transfer|forward|move|pass)|(received|got|receive|credited)\s+(the )?(money|funds?|amount|payments?)\s+from|which accounts? (received|got)|யாருக்கு|யாருக்கெல்லாம்|அனுப்பிய|அனுப்பப்பட்ட|எங்கு அனுப்ப|forward panni|anuppina|anuppiya|yaarukku|\bsplit\b|divid(e|ed|es)\b|distribut\w+|பிரித்\w*|பிரிச்\w*|pirich\w*")
 R_FLOW_IN = _re(r"(who|which accounts?|which people|which persons?)\s+(has |have |had )?(sent|send|transferred|paid|credited|deposited|gave|funded)\b|(received|receiving|credited|deposited)\b.{0,12}\b(by|in|into)\b|from whom|source of|funded by|who funded|came from|coming from|incoming (money|transfers?|funds?)|இடமிருந்து வந்த|யாரிடமிருந்து|யாரிடம் இருந்து|எங்கிருந்து|பணம் வந்த|வரவு வந்த|yaaridam irundhu|enga irundhu")
 R_FLOW_BOTH = _re(r"\bboth\b|counterpart(y|ies)|transacted with|dealt with|connected accounts?|linked accounts?|with whom|in and out|inflow and outflow|தொடர்புடைய கணக்கு")
 R_CROSS2 = _re(r"\b(link(ed|s|ing)?|connect(ed|ion|ions|s)?|relat(ed|ion|ions)|associat(ed|ion)|overlap(s|ping)?|ties|tied|similar|common)\b.{0,50}\b(cases?|firs?|crimes?|complaints?|investigations?)\b|\b(cases?|firs?|crimes?|complaints?)\b.{0,40}\b(link(ed|s)?|connect(ed|ion|ions)?|relat(ed|ion)|overlap|ties|similar|common|kooda|koodave|thodarbu)\b|(வழக்\w*|எஃப்ஐஆர்\w*).{0,35}(தொடர்பு|இணைப்பு|தொடர்புடைய|ஒற்றுமை)|(தொடர்பு|இணைப்பு|ஒற்றுமை).{0,35}(வழக்\w*)|(வேறு|மற்ற|பிற)\s*(வழக்\w*|எஃப்ஐஆர்\w*)|other (cases?|firs?|crimes?|complaints?)|\b(case|fir|vazhakku)\w*\s*(la|le|kooda|koodave|odu|oda|kitta)\b.{0,30}(same|common|link|connection|thodarbu|related|match|irukka|irukkaa)")
@@ -351,9 +401,26 @@ R_THIS_CASE = _re(r"(this|current|present|our|that|same) (case|fir|investigation
 R_OTHERW = _re(r"other|another|else|different|\bvera\b|\bmatra\b|மற்ற|வேறு|பிற|\b(any|all|every) (case|fir)|tiruppur|chennai|madurai|salem|trichy|erode|vellore|tirunelveli")
 R_TA_CONTACTW = _re(r"தொடர்பு கொண்ட|தொடர்பு எண்|அழைப்பு|எண்கள்|அதிகம்|பேசிய")
 
+R_DOMAIN = _re(r"suspect|accused|culprit|victim|complain|subscriber|owner|holder|number|phone|mobile|\bsim\b|call|\bcdr\b|ipdr|\bcaf\b|bank|account|a/c|money|amount|fund|transaction|transfer|payment|\bcase\b|\bfir\b|tower|imei|handset|\bip\b|session|contact|mule|statement|evidence|record|data\b|files?\b|aadhaar|aadhar|sms|forward|location|night|activity|spike|busiest|internet|address|crime|station|police|officer|சந்தேக|குற்றவாளி|பாதிக்கப்பட்ட|புகார்|எண்|நம்பர்|போன்|கைபேசி|மொபைல்|சிம்|அழைப்|கால்|கணக்கு|வங்கி|பணம்|தொகை|பரிவர்த்தனை|வழக்கு|டவர்|சாதன|தொடர்பு|ஆதார்|பதிவு|கோப்பு|இருப்பிட|முகவரி|இரவு|ஐபி|நபர்|nambar|nabar|panam|paisa|kanakku|vazhakku|vivaram|\bnum\b")
+R_LAST4 = _re(r"last (4|four)\b|final (4|four)\b|(4|four) digits|கடைசி ?(4|நான்கு|நாலு)|இறுதி ?(4|நான்கு)|(4|நான்கு|நாலு) (இலக்க|எண்)|kadaisi (4|naalu|naalu)|last naalu|naalu digit")
+R_FULLID = _re(r"\b(full|complete|entire|whole)\s+(aadhaar|aadhar|id|pan|passport)|aadhaar\s+(number\s+)?in\s+full|முழு(மையான)?\s*(ஆதார்|அடையாள)|ஆதார்\s*முழு|poora aadhaar|full-?a aadhaar|full aadhaar")
+R_FILEINV = _re(r"\brows?\b.{0,40}\b(read|reject\w*|skipp?ed|dropp?ed|fail\w*|imported|loaded|parsed|ingested|bad|invalid)\b|\b(read|reject\w*|skipp?ed|dropp?ed|imported|loaded|parsed|ingested)\b.{0,25}\brows?\b|\breject(ed|ion|s)?\b|\bocr\b|unsupported|not supported|(can'?t|cannot|could ?n'?t|couldn'?t|unable to) (be )?(read|parsed?|import\w*|process\w*|open)|(which|what|list|show|how many|number of)\b.{0,25}\b(files?|documents?|uploads?|evidence files?)\b.{0,40}\b(upload\w*|import\w*|pars\w*|process\w*|read|need\w*|fail\w*|reject\w*|unsupported|ocr|skip\w*|support\w*|ingest\w*|load\w*)|(files?|uploads?)\b.{0,12}\b(inventory|status|summary|list)\b|import (status|summary|report|log|result)|(inventory|status) of (the )?(files?|uploads?|evidence)|file inventory|data quality|malformed|corrupt|scanned (pdf|file|statement|document)|image[- ]only|voice ?note|\.amr|audio (file|note|recording)|video file|கோப்பு|பதிவேற்ற|நிராகரி|ஓசிஆர்|ஆதரிக்கப்பட|படிக்கப்பட்ட|இறக்குமதி|\bfiles? (enna|evlo|ethana|list|status)|reject (aana|aagi|pannina|aanadhu)|rows? (read|reject)|support (illa|aagala|pannala)|ocr (venum|thevai)")
+R_OCRW = _re(r"\bocr\b|ocr|scanned|image[- ]only|ஓசிஆர்|படக் ?கோப்பு|ஸ்கேன்")
+R_UNSUPW = _re(r"unsupported|not supported|voice ?note|\.amr|audio|video|ஆதரிக்கப்படாத|ஆதரிக்கப்பட|ஆடியோ|குரல் ?(பதிவு|குறிப்பு)|support (illa|aagala|pannala)")
+R_PAYW = _re(r"payments?|transfers?|transferred|transactions?|txns?|\bsent\b|\bsend\b|\bpaid\b|\bpay\b|debit(ed)?|credit(ed)?|received|amount|money|panam|paisa|\brs\b|rupees?|₹|பணம்|பணத்|தொகை|பரிவர்த்தனை|பரிமாற்ற|செலுத்த|அனுப்ப|அனுப்பி|பெற்ற|வரவு|பற்று|anuppi|anuppu|kattina|katti|payment|போட்ட|போட்டார்")
+R_SENTW = _re(r"\bsent\b|\bsend(s|ing)?\b|\bpaid\b|\bpay(s|ing)?\b|transferr?ed|\btransfers?\b|debit(ed)?|outgoing|withdr\w+|forward\w*|split|divid\w+|moved|அனுப்ப|அனுப்பி|செலுத்த|மாற்ற|பற்று|எடுக்க|பிரித்|anuppi|anuppu|kattina|pirich\w*|போட்ட")
+R_RECVW = _re(r"received|\breceive\b|credit(ed)?|incoming|deposit\w*|\bgot\b|came in|பெற்ற|வரவு|வந்த|vandhuchu|vandha|vanthuchu")
+R_EXTMAX = _re(r"largest|biggest|highest|maximum|\bmax\b|greatest|top single|most expensive|\bperiya\w*|பெரிய" + _TA + r"|அதிகபட்ச" + _TA + r"|அதிக(மான)? (தொகை|பணம்)|மிகப் ?பெரிய|athigapatcha\w*")
+R_EXTMIN = _re(r"smallest|lowest|minimum|\bmin\b|\bleast\b|tiniest|cheapest|\bchinna\w*|சிறிய" + _TA + r"|சின்ன" + _TA + r"|குறைந்தபட்ச" + _TA + r"|மிகக் ?குறைந்த|குறைந்த (தொகை|பணம்)|kuraintha|\bkammiya?na\b")
+R_REFW = _re(r"\butr\b|\brrn\b|reference (number|no\b|id|code)|\bref\.? ?(no|number|id)\b|transaction (id|number|no\b|reference|ref\b)|txn (id|no|number|ref)|யூடிஆர்|ரெஃபரன்ஸ்|குறிப்பு (எண்|எண்ணை)|பரிவர்த்தனை (எண்|ஐடி|குறிப்பு|அடையாள)|\bref enna|utr enna")
+R_WHEREW = _re(r"\bwhere\b|to whom|whom\b|which accounts?|who (received|got)|split|divid\w+|distribut\w+|spread|யாருக்கு|எங்கு|எங்கே|எந்த கணக்கு|பிரித்|பிரிச்|pirich\w*|yaarukku|\benga\b|entha account|\bbreak ?down\b")
+R_FIRSTRCV = _re(r"முதல்\s*(கணக்|பெறுந|பெற்ற)|\bfirst (receiver|recipient|account|beneficiary)|முதலில்|first-?(ah|a)\b")
+R_EXCEPT = _re(r"besides|other than|apart from|aside from|except|excluding|beyond|not counting|\bwithout\b|தவிர|அல்லாமல்|அல்லாத|தாண்டி|இல்லாமல்|thavira|thaviraa|illama|illaama|alladhu|vittu|vitta|mattha|matha|mathavanga|marra|\bother\b|\bothers\b|\brest\b|remaining|மற்ற|மீதி|\bvera\b|\ball\b|\blist\b|every|each|எல்லா|அனைத்து|downstream")
+R_BOTHCASES = _re(r"(both|two|இரண்டு|இரு|ரெண்டு|\brendu|\birandu|\biru)\s*(the\s*)?(cases?|firs?|வழக்கு\w*|vazhakku\w*)|இரண்டு வழக்கி\w*|இரு வழக்கு\w*|ரெண்டு (case|வழக்கு)\w*|both case")
+
 R_CRIT = {
     "credit": _re(r"credit(ed)?|received|incoming|deposit|inflow|வரவு|பெற்ற|வந்த"),
-    "debit": _re(r"debit(ed)?|paid|sent|withdraw|outgoing|outflow|transferred|செலுத்த|அனுப்பிய|அனுப்பப்பட்ட|எடுக்க|செலவு"),
+    "debit": _re(r"debit(ed)?|paid|\bsent\b|\bsend(s|ing)?\b|\bpay(s|ing)?\b|withdraw|outgoing|outflow|transferred|\btransfers?\b|split|செலுத்த|அனுப்பிய|அனுப்பப்பட்ட|அனுப்பி|எடுக்க|செலவு|பற்று"),
 }
 
 
@@ -383,9 +450,9 @@ def _minutes(t: str) -> int | None:
     return None
 
 
-def _amount_filters(text: str) -> dict:
+def _amount_filters(text: str, loose: bool = False) -> dict:
     t = to_ascii_digits(text).lower()
-    amts = parse_amount(text)
+    amts = parse_amount(text, loose)
     out: dict = {}
     if not amts:
         return out
@@ -433,6 +500,9 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
         return None
 
     pronoun = bool(R_PRONOUN.search(t))
+    # any case-related word or case-specific intent; without one the main suspect is never assumed
+    domain = bool(R_DOMAIN.search(t) or R_SECOND.search(t) or R_LOCNOW.search(t) or R_BUSY.search(t) or R_FIRSTLAST.search(t)
+                  or R_FWD.search(t) or R_SIMBOX.search(t) or R_SPIKE.search(t))
     default_num = ctx.targets[0] if ctx and ctx.targets else None   # the CDR target with the most records
 
     def need(kind: str, key: str, allow_default: bool = True) -> str | None:
@@ -442,7 +512,7 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
         v = hist_ent(kind)
         if v:
             hist_used.append(key)
-        elif kind == "phones" and allow_default and default_num and not R_VICTIM.search(t):
+        elif kind == "phones" and allow_default and default_num and not R_VICTIM.search(t) and (domain or pronoun):
             ent["defaulted_number"] = v = default_num
         return v
 
@@ -456,6 +526,8 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
     def phone_calls(intent: str, tool: str, **params) -> Plan:
         num = need("phones", "number")
         if not num:
+            if not (domain or pronoun):
+                return done("unknown", [], refuse="unknown")
             return clar(intent, "number")
         p = {"number": num, **{k: v for k, v in params.items() if v is not None}}
         return done(intent, [{"tool": tool, "params": p}])
@@ -464,16 +536,21 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
     n_top = _top_n(t)
 
     # ---- refusals that need no data
-    if R_FAKE.search(t):
+    if R_FAKE.search(t) or _is_fabrication(t):
         return done("fabricate", [], refuse="fabricate")
-    if R_OPINION.search(t):
+    if R_SECRET.search(t):
+        return done("sensitive", [], refuse="sensitive")        # passwords, OTP, PIN: never in the case records
+    if R_OPINION.search(t) or R_PREDICT.search(t):
         return done("opinion", [], refuse="opinion")
     if R_OUTSCOPE.search(t) and not (ids["phones"] or ids["accounts"]):
         return done("out_of_scope", [], refuse="unknown")
     if R_DOC.search(t):
         return done("document", [], refuse="document")
+    last4 = bool(R_LAST4.search(t) and R_CAFSENS.search(t))   # the CAF tool masks ID numbers to their last 4 digits
+    if R_FULLID.search(t) and not last4:
+        return done("sensitive", [], refuse="sensitive")        # the full ID number is never given
     caf_sens_ok = bool(R_CAFSENS.search(t) and not R_FAMILY.search(t) and not R_VICTIM.search(t)
-                       and R_PRON_NUM.search(t)
+                       and (R_PRON_NUM.search(t) or last4)
                        and (ids["phones"] or hist_ent("phones") or default_num))
     if caf_sens_ok and sensitive:
         ent["sensitive_caf"] = True   # answered from the CAF only (ID numbers are masked); never sent to a language model
@@ -487,6 +564,18 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
         return done("legal", [])
     if R_NEXT.search(t):
         return done("next_steps", [])
+    if R_FILEINV.search(t) and not (ids["phones"] or ids["accounts"] or ids["imeis"] or ids["ips"]) and not R_FAKE.search(t):
+        fp: dict = {}
+        if R_OCRW.search(t):
+            fp["status"] = "NEEDS_OCR"
+        elif R_UNSUPW.search(t):
+            fp["status"] = "UNSUPPORTED"
+        else:
+            kinds = [k for k, rx in (("CDR", r"\bcdr\b|call detail|சிடிஆர்"), ("IPDR", r"ipdr|ஐபிடிஆர்"), ("CAF", r"\bcaf\b|சிஏஎஃப்"),
+                                     ("BANK", r"bank|statement|வங்கி|ஸ்டேட்மென்ட்")) if re.search(rx, t)]
+            if len(kinds) == 1:
+                fp["record_type"] = kinds[0]
+        return done("file_inventory", [{"tool": "file_inventory", "params": fp}])
     if R_SUMMARY.search(t) and not ids["phones"]:
         return done("case_summary", [{"tool": "case_overview", "params": {}}])
     if R_OVERVIEW.search(t):
@@ -494,6 +583,64 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
 
     acc = ids["accounts"]
     no_ids = not (ids["phones"] or acc or ids["imeis"] or ids["ips"])
+
+    # ---- bank questions: largest / smallest payment, UTR of an amount, amount sent on a date, flows on a date
+    bank_ok = not (ids["phones"] or ids["imeis"] or ids["ips"]) and not R_CALLWORD.search(t) \
+        and not re.search(r"\bsms\b|tower|\bimei\b|\bip\b|contact|என்னென்ன|round|rapid|near", t) and not R_NEAR.search(t) \
+        and not R_ROUND.search(t) and not R_RAPID.search(t) and not R_TRAIL_STRICT.search(t)
+    if bank_ok and (R_PAYW.search(t) or R_REFW.search(t)):
+        amts = _amount_filters(q, loose=True)
+        ref_val = None
+        rm = re.search(r"(?<![A-Za-z0-9])([A-Za-z]{3,6}[A-Za-z0-9]*\d{8,})(?![A-Za-z0-9])", q)
+        if rm:
+            ref_val = rm.group(1).upper()
+        elif R_REFW.search(t):
+            ref_val = next((a for a in acc if not (ctx and a in ctx.accounts)), None)   # a bare 12-digit UTR after "UTR"
+        if ref_val:
+            acc = [a for a in acc if a != ref_val]
+            amts = {}
+        victim_w = bool(R_VICTIM.search(t))
+        acct_kw = acc[0] if acc else None
+        flow_dir_w = "debit" if (R_SENTW.search(t) and not (R_RECVW.search(t) and not R_SENTW.search(t))) else ("credit" if R_RECVW.search(t) else None)
+        ext = "max" if R_EXTMAX.search(t) else ("min" if R_EXTMIN.search(t) else None)
+        sp: dict = {}
+        if acct_kw:
+            sp["account"] = acct_kw
+        elif victim_w:
+            sp["victim_account"] = True
+        if ext and not (R_LOSS.search(t) and re.search(r"total|mottham|மொத்த", t)):
+            sp["extremum"] = ext
+            sp["direction"] = flow_dir_w or "debit"
+            sp.update(_date_params(dts))
+            return done("txn_extremum", [{"tool": "txn_search", "params": sp}])
+        if ref_val:
+            sp["ref"] = ref_val
+            sp.pop("victim_account", None)
+            sp.pop("account", None)
+            return done("txn_reference", [{"tool": "txn_search", "params": sp}])
+        if R_REFW.search(t) and (amts or dts["days"] or dts["range"] or victim_w or acct_kw):
+            sp.update(amts)
+            sp.update(_date_params(dts))
+            if victim_w and not amts and not (dts["days"] or dts["range"]):
+                sp.update({"direction": "debit", "transfers_only": True})
+            return done("txn_reference", [{"tool": "txn_search", "params": sp}])
+        if (dts["days"] or dts["range"]) and not R_REFW.search(t) and (acct_kw or victim_w or flow_dir_w):
+            dp = _date_params(dts)
+            if acct_kw and R_WHEREW.search(t) and flow_dir_w != "credit":
+                return done("account_flows", [{"tool": "account_flows", "params": {"account": acct_kw, "direction": "out", **dp}}])
+            if acct_kw and R_WHEREW.search(t) and flow_dir_w == "credit":
+                return done("account_flows", [{"tool": "account_flows", "params": {"account": acct_kw, "direction": "in", **dp}}])
+            if not acct_kw and not victim_w and flow_dir_w == "debit":
+                sp["victim_account"] = True      # "who sent / paid ... on <date>" without an account: the complainant's account
+                sp["transfers_only"] = True
+            elif victim_w and not acct_kw and flow_dir_w != "credit":
+                sp["transfers_only"] = True
+                flow_dir_w = "debit"
+            sp.update(dp)
+            sp.update(amts)
+            if flow_dir_w:
+                sp["direction"] = flow_dir_w
+            return done("txn_on_date", [{"tool": "txn_search", "params": sp}])
 
     # ---- case metadata (crime number, station, district, title, dates)
     if R_CASEINFO.search(t) and not (ids["phones"] or ids["imeis"] or ids["ips"]) and not R_CROSS2.search(t):
@@ -532,6 +679,8 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
         return done("account_flows", [{"tool": "account_flows", "params": {"account": a, "direction": flow_dir}}])
     if R_MULE.search(t) and not re.search(r"chain|trail|route|path|trace|follow|பாதை|தடம்", t) and not (ids["phones"] or R_CALLWORD.search(t)):
         p = {"account": acc[0]} if acc else {}
+        if (R_FIRSTW.search(t) or R_FIRSTRCV.search(t)) and R_EXCEPT.search(t) and not re.search(r"\bonly\b|மட்டும்", t):
+            p["skip_first"] = True
         return done("mule_accounts", [{"tool": "mule_accounts", "params": p}])
 
     # ---- money
@@ -667,7 +816,7 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
             return phone_calls("tower_path", "tower_path", **date_params)
         return phone_calls("tower_districts", "tower_districts")
     if R_CAF.search(t) or caf_sens_ok:
-        caf_default = bool(default_num and not R_VICTIM.search(t) and (R_PRON_NUM.search(t) or R_SUSPECT_STRICT.search(t) or R_CAF_OWNER.search(t)))
+        caf_default = bool(default_num and not R_VICTIM.search(t) and (R_PRON_NUM.search(t) or R_SUSPECT_STRICT.search(t) or R_CAF_OWNER.search(t) or last4))
         if ids["phones"] or hist_ent("phones") or caf_default:
             return phone_calls("caf_lookup", "caf_lookup")
         if sensitive:
@@ -717,7 +866,7 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
 
     # ---- generic number questions
     pron_num = bool(R_PRON_NUM.search(t))
-    if ids["phones"] or (pronoun and hist_ent("phones")) or R_PROFILE.search(t) or (pron_num and default_num):
+    if ids["phones"] or (pronoun and hist_ent("phones")) or (R_PROFILE.search(t) and (domain or pronoun or re.search(r"\b(he|she|they)\b|அவன்|அவள்|அவர்|இவன்|இவர்|\b(avan|aval|avar|ivan|ivar)\b", t))) or (pron_num and default_num):
         if R_TXN.search(t) and not ids["phones"]:
             return done("unknown", [], refuse="unknown")
         num = need("phones", "number", allow_default=bool(pron_num or R_SUSPECTW.search(t)))
@@ -779,6 +928,8 @@ def _victim_focus(t: str, ids: dict, dts: dict, times) -> str | None:
         return None
     if R_NEAR.search(t) or R_TRAIL_STRICT.search(t):
         return None
+    if R_MULE.search(t) and (R_FIRSTW.search(t) or R_FIRSTRCV.search(t)) and R_EXCEPT.search(t):
+        return None      # "mule accounts besides the first receiver": the mule list, not the victim's first transfer
     v = bool(R_VICTIM.search(t))
     money_w = bool(R_MONEYW.search(t))
     acc_w = bool(R_ACCW.search(t))

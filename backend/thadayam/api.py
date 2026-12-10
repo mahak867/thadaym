@@ -43,6 +43,9 @@ ROW_SQL = {
         f"JOIN evidence_files f ON f.id=t.file_id WHERE t.id=%s AND t.case_id=%s")
     for t in ("cdr", "ipdr", "caf", "bank_txn")
 }
+# an imported file (cited by the file_inventory tool)
+ROW_SQL["evidence_files"] = ("SELECT t.*, t.rel_path AS _file, t.sha256 AS _file_sha256 FROM evidence_files t "
+                             "WHERE t.id=%s AND t.case_id=%s")
 # the case record itself (cited by the case_info tool); it has no source file
 ROW_SQL["cases"] = ("SELECT t.*, 'case record ' || t.crime_no AS _file, NULL AS _file_sha256 FROM cases t "
                     "WHERE t.id=%s AND t.id=%s")

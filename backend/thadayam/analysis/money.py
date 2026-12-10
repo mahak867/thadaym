@@ -82,22 +82,42 @@ def account_summary(conn, case_id, account, limit=10, **_):
 
 
 @tool("txn_search", "Search bank transactions in the case by account, counterparty, direction (credit/debit), amount range, "
-      "dates and mode; returns totals.",
+      "dates and mode; returns totals. `extremum` (max/min) returns the single largest / smallest matching transaction with its date "
+      "and reference; `transfers_only` keeps only transfers to a named counterparty (no cash, no card) of at least the trail "
+      "minimum amount; `victim_account` searches the victim's account (the root of the money trail).",
       {"account": P_ACCOUNT, "counterparty": {"type": "string"}, "direction": {"type": "string", "enum": ["credit", "debit"]},
        "min_amount": {"type": "number"}, "max_amount": {"type": "number"}, "start_date": P_DATE, "end_date": P_DATE,
-       "mode": {"type": "string"}, "limit": P_LIMIT}, [])
+       "mode": {"type": "string"}, "extremum": {"type": "string", "enum": ["max", "min"]}, "transfers_only": {"type": "boolean"},
+       "victim_account": {"type": "boolean"}, "ref": {"type": "string", "description": "transaction reference / UTR"},
+       "limit": P_LIMIT}, [])
 def txn_search(conn, case_id, account=None, counterparty=None, direction=None, min_amount=None, max_amount=None,
-               start_date=None, end_date=None, mode=None, limit=50, **_):
+               start_date=None, end_date=None, mode=None, extremum=None, transfers_only=False, victim_account=False,
+               ref=None, limit=50, **_):
     where, params, p = ["t.case_id=%s"], [case_id], {}
+    if victim_account and not account:
+        roots = money_trail(conn, case_id)["roots"]
+        if roots:
+            account = roots[0]
     if account:
         where.append("t.account_no=%s"); params.append(str(account).strip()); p["account"] = str(account).strip()
     if counterparty:
         where.append("t.counterparty=%s"); params.append(str(counterparty).strip()); p["counterparty"] = str(counterparty).strip()
+    extremum = extremum if extremum in ("max", "min") else None
+    if extremum:
+        transfers_only = True
+        direction = direction or "debit"
     col = "(t.credit+t.debit)"
     if direction == "credit":
         where.append("t.credit>0"); col = "t.credit"; p["direction"] = "credit"
     elif direction == "debit":
         where.append("t.debit>0"); col = "t.debit"; p["direction"] = "debit"
+    if transfers_only:
+        floor = Decimal(setting_int(conn, "trail_min_amount", 10000))
+        where.append("coalesce(t.counterparty,'') <> ''")
+        where.append("upper(coalesce(t.mode,'')) NOT IN ('ATM','CASH','CARD')")
+        p["transfers_only"] = True
+        if min_amount in (None, ""):
+            min_amount = floor
     if min_amount not in (None, ""):
         where.append(f"{col} >= %s"); params.append(Decimal(str(min_amount))); p["min_amount"] = money(min_amount)
     if max_amount not in (None, ""):
@@ -108,12 +128,24 @@ def txn_search(conn, case_id, account=None, counterparty=None, direction=None, m
         where.append("t.txn_ts < %s"); params.append(_dt(end_date, True)); p["end_date"] = str(to_date(end_date))
     if mode:
         where.append("upper(t.mode)=%s"); params.append(str(mode).upper()); p["mode"] = str(mode).upper()
+    if ref:
+        where.append("upper(t.utr_or_ref)=%s"); params.append(str(ref).strip().upper()); p["ref"] = str(ref).strip().upper()
     w = " AND ".join(where)
     agg = q(conn, f"SELECT count(*) AS n, coalesce(sum(t.credit),0) AS cr, coalesce(sum(t.debit),0) AS db, min(t.txn_ts) AS a, max(t.txn_ts) AS b {BFROM} WHERE {w}", params)[0]
-    res = q(conn, f"SELECT t.*, f.rel_path AS _file {BFROM} WHERE {w} ORDER BY t.txn_ts, t.id LIMIT %s", params + [int(limit or 50)])
+    if extremum:
+        p["extremum"] = extremum
+        pick = q(conn, f"SELECT {'max' if extremum == 'max' else 'min'}({col}) AS v {BFROM} WHERE {w}", params)[0]["v"]
+        ew, ep = w + f" AND {col} = %s", params + [pick]
+        res = q(conn, f"SELECT t.*, f.rel_path AS _file {BFROM} WHERE {ew} ORDER BY t.txn_ts, t.id LIMIT %s", ep + [5])
+    else:
+        res = q(conn, f"SELECT t.*, f.rel_path AS _file {BFROM} WHERE {w} ORDER BY t.txn_ts, t.id LIMIT %s", params + [int(limit or 50)])
     rows = [_txn_row(r) for r in res]
     summary = {"found": agg["n"] > 0, "total_txns": agg["n"], "total_credit": money(agg["cr"]), "total_debit": money(agg["db"]),
                "first_ts": ts_str(agg["a"]), "last_ts": ts_str(agg["b"]), "shown": len(rows)}
+    if extremum and rows:
+        summary["extreme_amount"] = rows[0]["amount"]
+    if transfers_only:
+        summary["transfer_floor"] = p.get("min_amount")
     if account and not agg["n"]:
         summary["entity_known"] = _acct_known(conn, case_id, p["account"])
     return make_result("txn_search", p, summary, rows)
@@ -171,6 +203,15 @@ def rapid_credit_debit(conn, case_id, account=None, minutes=None, min_amount=Non
                "credits_flagged": len({(x["account"], x["credit_ts"], x["credit_amount"]) for x in pairs}),
                "total_moved": money(sum(Decimal(x["amount_moved"]) for x in pairs)),
                "accounts": sorted({x["account"] for x in pairs}), "shown": len(rows)}
+    per: dict[str, dict] = {}
+    for x in pairs:
+        g = per.setdefault(x["account"], {"account": x["account"], "pairs": 0, "moved": Decimal(0), "fastest": None})
+        g["pairs"] += 1
+        g["moved"] += Decimal(x["amount_moved"])
+        if x["minutes_after_credit"] is not None:
+            g["fastest"] = x["minutes_after_credit"] if g["fastest"] is None else min(g["fastest"], x["minutes_after_credit"])
+    summary["by_account"] = [{"account": g["account"], "pairs": g["pairs"], "total_moved": money(g["moved"]), "fastest_minutes": g["fastest"]}
+                             for g in sorted(per.values(), key=lambda g: (-g["moved"], g["account"]))][:8]
     if mins:
         summary["fastest_minutes"], summary["slowest_minutes"] = min(mins), max(mins)
         summary["fastest"], summary["slowest"] = human_duration(min(mins)), human_duration(max(mins))
@@ -200,7 +241,7 @@ def round_amounts(conn, case_id, account=None, multiple=1000, min_amount=10000, 
     w = " AND ".join(where)
     agg = q(conn, f"SELECT count(*) AS n, coalesce(sum({amt}),0) AS s, count(DISTINCT t.counterparty) AS cps {BFROM} WHERE {w}", params)[0]
     res = q(conn, f"SELECT t.*, f.rel_path AS _file {BFROM} WHERE {w} ORDER BY t.txn_ts, t.id LIMIT %s", params + [int(limit or 50)])
-    freq = q(conn, f"SELECT {amt} AS a, count(*) AS n {BFROM} WHERE {w} GROUP BY 1 HAVING count(*) > 1 ORDER BY n DESC, a LIMIT 3", params)
+    freq = q(conn, f"SELECT {amt} AS a, count(*) AS n {BFROM} WHERE {w} GROUP BY 1 HAVING count(*) > 1 ORDER BY n DESC, a LIMIT 6", params)
     rows = [_txn_row(r) for r in res]
     summary = {"found": agg["n"] > 0, "indicator": True, "round_txns": agg["n"], "total_amount": money(agg["s"]),
                "distinct_counterparties": agg["cps"], "shown": len(rows),
@@ -479,16 +520,19 @@ def victim_summary(conn, case_id, account=None, focus=None, **_):
 
 @tool("mule_accounts", "Intermediate (pass-through / mule candidate) accounts of the money trail: every account that received money "
       "from the victim's trail and is not the victim or a cash-out, with bank, holder, layer, amounts received and passed on, and whether "
-      "its statement is in the case. An indicator.", {"account": P_ACCOUNT}, [])
-def mule_accounts(conn, case_id, account=None, **_):
+      "its statement is in the case. `skip_first` leaves out the first-layer accounts (the first receivers of the victim's money), "
+      "i.e. lists only the downstream mules. An indicator.", {"account": P_ACCOUNT, "skip_first": {"type": "boolean"}}, [])
+def mule_accounts(conn, case_id, account=None, skip_first=False, **_):
     tr = money_trail(conn, case_id, account)
     p = {"account": str(account).strip()} if account else {}
+    if skip_first:
+        p["skip_first"] = True
     first_in: dict[str, dict] = {}
     for e in tr["edges"]:
         first_in.setdefault(e["to"], e)
     rows = []
     for n in tr["nodes"]:
-        if n["is_root"] or n["cash_out"]:
+        if n["is_root"] or n["cash_out"] or (skip_first and n["layer"] <= 1):
             continue
         e = first_in[n["id"]]
         rows.append({"account": n["id"], "layer": n["layer"], "bank": n["bank"], "holder": n["holder"], "has_statement": bool(n["has_statement"]),
@@ -504,14 +548,19 @@ def mule_accounts(conn, case_id, account=None, **_):
 
 
 @tool("account_flows", "Counterparties of one account: where it sent money (direction out), where it received money from (in), or both; "
-      "totals per counterparty from all bank statements of the case. Transfers below the trail minimum amount are ignored.",
+      "totals per counterparty from all bank statements of the case, optionally on one date or within a date range "
+      "(start_date / end_date). Transfers below the trail minimum amount are ignored.",
       {"account": P_ACCOUNT, "direction": {"type": "string", "enum": ["out", "in", "both"]}, "min_amount": {"type": "number"},
-       "limit": P_LIMIT}, ["account"])
-def account_flows(conn, case_id, account, direction="out", min_amount=None, limit=20, **_):
+       "start_date": P_DATE, "end_date": P_DATE, "limit": P_LIMIT}, ["account"])
+def account_flows(conn, case_id, account, direction="out", min_amount=None, start_date=None, end_date=None, limit=20, **_):
     account = str(account).strip()
     direction = direction if direction in ("out", "in", "both") else "out"
     floor = Decimal(str(min_amount if min_amount not in (None, "") else setting_int(conn, "trail_min_amount", 10000)))
     edges, stmt = _edges(conn, case_id)
+    lo = _dt(start_date) if start_date else None
+    hi = _dt(end_date, True) if end_date else None
+    if lo or hi:
+        edges = [e for e in edges if (not lo or e["ts"] >= lo) and (not hi or e["ts"] < hi)]
     rows: list[dict] = []
     for d, label in (("out", "sent_to"), ("in", "received_from")):
         if direction not in (d, "both"):
@@ -532,6 +581,10 @@ def account_flows(conn, case_id, account, direction="out", min_amount=None, limi
                          "cash_out": other.startswith("CASH-OUT:"), "_cite": g["cite"]})
     rows = rows[: int(limit or 20)]
     p = {"account": account, "direction": direction}
+    if start_date:
+        p["start_date"] = str(to_date(start_date))
+    if end_date:
+        p["end_date"] = str(to_date(end_date))
     summary = {"found": bool(rows), "min_amount": money(floor), "has_statement": account in stmt, "counterparties": len(rows),
                "total": money(sum(Decimal(r["total"]) for r in rows)), "shown": len(rows),
                "out_counterparties": sum(1 for r in rows if r["direction"] == "out"), "in_counterparties": sum(1 for r in rows if r["direction"] == "in")}

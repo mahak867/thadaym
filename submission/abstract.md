@@ -31,4 +31,4 @@ Python with FastAPI, and PostgreSQL 16, both local. React and TypeScript fronten
 
 ## Status
 
-The working prototype covers the mandatory requirements of PS1 (FR-1 to FR-16). Files that need OCR are flagged today, and local OCR (optional, FR-6) is next. It is demonstrated on a synthetic but realistic Coimbatore investment-fraud case worth ₹38 lakh, linked to a Tiruppur case. 317 automated tests pass. All data in the demo is synthetic; no real case data was used to build or test the system.
+The working prototype covers the mandatory requirements of PS1 (FR-1 to FR-16). Files that need OCR are flagged today, and local OCR (optional, FR-6) is next. It is demonstrated on a synthetic but realistic Coimbatore investment-fraud case worth ₹38 lakh, linked to a Tiruppur case. 570+ automated tests pass. All data in the demo is synthetic; no real case data was used to build or test the system.
