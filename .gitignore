@@ -15,3 +15,5 @@ frontend/screenshots/
 docs/reference/*.png
 __pycache__/
 *.bundle
+submission/preview/
+submission/assets/
