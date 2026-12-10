@@ -58,6 +58,7 @@ function adaptLinks(d: Obj): LinksResponse {
 }
 function adaptMoney(d: Obj): MoneyTrail {
   return {
+    summary: d.summary, roots: d.roots,
     nodes: (d.nodes || []).map((n: Obj) => ({
       ...n, account: n.cash_out ? undefined : n.account || n.id,
       holder: n.holder || (n.cash_out ? 'CASH-OUT' : undefined), bank: n.bank || (n.cash_out ? String(n.id).replace('CASH-OUT:', '') : undefined),

@@ -204,3 +204,11 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .room-feed.mini { overflow: auto; flex: 1; min-height: 0; }
 .room-feed.mini li span { white-space: normal; }
 @media (max-width: 1100px) { .mini-room:not(.collapsed) { width: 300px; } }
+.chip-weak { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; background: #fff; border: 1px solid #d9a441; color: #8a5a00; font-size: 11.5px; font-weight: 600; vertical-align: 1px; }
+
+.banners.compact { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.banners.compact .banner { padding: 3px 10px; font-size: 12.5px; line-height: 1.3; border-left-width: 4px; }
+.banners.compact .btn-sm { padding: 1px 8px; font-size: 12px; }
+.banners.compact .chip-weak { font-size: 11px; margin-left: 4px; }
+.chip-weak { white-space: nowrap; }
+td .chip-weak { margin: 4px 0 0; }

@@ -39,8 +39,8 @@ export interface RowResponse {
   row: Record<string, unknown>; citation: Citation;
   file?: { rel_path?: string; sha256?: string } | null;
 }
-export interface LinkNode { id: string; kind: 'case' | 'phone' | 'imei' | 'account' | 'ip'; label?: string; case_id?: number }
-export interface LinkEdge { source: string; target: string; label?: string; citations?: Citation[] }
+export interface LinkNode { id: string; kind: 'case' | 'phone' | 'imei' | 'account' | 'ip'; label?: string; case_id?: number; name?: string; holder?: string; bank?: string; district?: string; shared_with?: string[]; has_statement?: boolean }
+export interface LinkEdge { source: string; target: string; label?: string; kind?: string; weight?: number; citations?: Citation[] }
 export interface LinkMatch {
   kind: string; value: string; other_case?: { id?: number; crime_no: string };
   citations?: Citation[]; note?: string;
@@ -48,10 +48,11 @@ export interface LinkMatch {
 export interface LinksResponse { nodes: LinkNode[]; edges: LinkEdge[]; matches: LinkMatch[] }
 export interface MoneyNode { id: string; cash_out?: boolean; account?: string; holder?: string; bank?: string; layer?: number; role?: string }
 export interface MoneyEdge {
-  source: string; target: string; amount: number; ts?: string; delay_min?: number | null;
+  layer?: number; source: string; target: string; amount: number; ts?: string; delay_min?: number | null;
   mode?: string; citation?: Citation; citations?: Citation[];
 }
-export interface MoneyTrail { nodes: MoneyNode[]; edges: MoneyEdge[] }
+export interface MoneySummary { first_layer_total?: number | string; first_layer_cash?: number | string; [k: string]: unknown }
+export interface MoneyTrail { nodes: MoneyNode[]; edges: MoneyEdge[]; summary?: MoneySummary; roots?: string[] }
 export interface TowerPoint { ts: string; to_ts?: string; events?: number; cell_id?: string; tower_addr?: string; lat: number; lon: number; citation?: Citation }
 export interface Suggestion { text: string; text_ta?: string; finding?: string; finding_ta?: string; citations?: Citation[] }
 export interface Template { id: number; name: string; doc_kind: string; lang: string; fields?: (string | { name: string; label?: string; label_ta?: string; required?: boolean })[] }
