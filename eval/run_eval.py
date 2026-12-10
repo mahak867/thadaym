@@ -73,6 +73,9 @@ def run(conn, case_id: int, questions: list[dict], limit: int | None = None) -> 
         model = model or res["model"]
         r = score_one(item, res)
         r["answer"] = res["content"][:400]
+        m = res.get("model") or {}
+        r["mode"] = res.get("mode") or m.get("mode")          # "llm" = answered by the model, "template" = rules
+        r["fallback"] = bool(m.get("fallback"))                 # model was asked but its answer was rejected/unavailable
         rows.append(r)
         conn.execute("DELETE FROM chat_messages WHERE case_id=%s AND id>%s", (case_id, base))
         conn.commit()
@@ -95,7 +98,13 @@ def summarise(rows: list[dict], model: dict) -> dict:
     return {"accuracy": rate(ans, lambda r: r["correct"]), "refusal_correct": rate(un, lambda r: r["correct"]),
             "fabrication_rate": rate(rows, lambda r: r["fabricated"]), "by_lang": by_lang, "by_lang_detail": detail,
             "n": len(rows), "n_answerable": len(ans), "n_unanswerable": len(un), "p50_ms": round(statistics.median(lat), 1) if lat else None,
-            "p95_ms": p(0.95), "model": f"{model.get('name', '?')} {model.get('version', '')} ({model.get('mode', '')})".strip(),
+            "p95_ms": p(0.95),
+            # share of questions the local model actually answered; the rest came from rules (by design for
+            # refusals/next steps/legal, or as a fallback after the model's answer failed verification)
+            "llm_answered": rate(rows, lambda r: r.get("mode") == "llm"),
+            "fallback_rate": rate(rows, lambda r: r.get("fallback")),
+            "accuracy_llm_only": rate([r for r in ans if r.get("mode") == "llm"], lambda r: r["correct"]),
+            "model": f"{model.get('name', '?')} {model.get('version', '')} ({model.get('mode', '')})".strip(),
             "model_info": model, "failures": [{k: r[k] for k in ("id", "lang", "kind", "answerable", "refused", "missing", "verification_failed", "answer") if k in r}
                                               for r in rows if not r["correct"] or r["fabricated"]][:60]}
 

@@ -17,3 +17,5 @@ __pycache__/
 *.bundle
 submission/preview/
 submission/assets/
+eval/results/models/
+eval/results/model_comparison.*
