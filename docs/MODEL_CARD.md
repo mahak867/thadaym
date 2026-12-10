@@ -29,7 +29,7 @@ Every chat answer and every generated document stores the model's name, version 
 | Ollama | model tag | tag | the model digest reported by the local Ollama server |
 | llama.cpp | `THADAYAM_MODEL` label | file name | the GGUF file at `THADAYAM_MODEL_PATH` (computed once, cached) |
 
-Current rules release: `thadayam-rules 1.0.0`, SHA-256 `1c8c3cd19d6f3564301ba64b789b97cacc9a1fd34b4eb23241cd3b6d715fefd4` (after the router update of December 2026). Any later change to the rules is recorded here with its new hash.
+Current rules release: `thadayam-rules 1.0.0`, SHA-256 `5bd23468554c1581994b5cb2ea903bb6724e949d2e34b3c079876f3a00c82752` (after the v2 fixes of 10 December 2026). Any later change to the rules is recorded here with its new hash.
 
 `GET /api/system/model` returns the active name, version, hash and backend, and the System screen shows them.
 
