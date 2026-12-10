@@ -23,7 +23,7 @@ Thadayam is a desktop application that runs entirely on the officer's computer, 
 
 - **Verified answers, not plausible ones.** A fact checker that rejects unsupported numbers, plus row-level citations, rather than a chatbot over spreadsheets.
 - **Agentic, and visibly so.** An animated "Investigation Room" shows the AI agents at work for each question: the records parser, call analyst, money-trail analyst, fact checker and legal advisor. It replays the tools that actually ran, so a supervisor can see how an answer was reached.
-- **Measured honestly.** We publish a score sheet, which the problem statement asks for, from two question sets. The first has 383 questions generated from the synthetic case, where Thadayam scores [100%] accuracy, correct refusals and [0%] fabrication. The second is a held-out set of 126 questions written independently, without access to the code, where Thadayam scores [__%]. Median response time is about 12 ms on a laptop CPU, and a 100,000-row CDR parses in about 7 seconds.
+- **Measured honestly.** We publish a score sheet, which the problem statement asks for, from two question sets. The first has 383 questions generated from the synthetic case, where Thadayam scores 100% accuracy, 100% correct refusals and 0% fabrication. The second is a fresh held-out set of 152 questions written independently, without access to the code, where Thadayam scores 76% accuracy, 86% correct refusals and 2.6% fabrication. We show both numbers, and list the remaining failure types openly. Median response time is about 12 ms on a laptop CPU, and a 100,000-row CDR parses in about 7 seconds.
 
 ## Technology
 

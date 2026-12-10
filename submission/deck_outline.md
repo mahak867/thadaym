@@ -83,8 +83,8 @@ Score-sheet table:
 
 | | Questions | Accuracy | Correct refusals | Fabrication |
 |---|---|---|---|---|
-| Generated from case facts | 383 | [100%] | [100%] | [0%] |
-| Held-out, written independently | 126 | [__%] | [__%] | [__%] |
+| Generated from case facts | 383 | 100% | 100% | 0% |
+| Held-out, written independently | 152 | 76% | 86% | 2.6% |
 
 - Tamil / English / Tanglish broken out
 - Median answer about 12 ms on a laptop CPU · a 100,000-row CDR parses in about 7 s · 317 automated tests

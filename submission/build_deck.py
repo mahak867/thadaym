@@ -37,13 +37,13 @@ PREVIEW = HERE / "preview"
 # ---------------------------------------------------------------------------
 SCORES = {
     "gen_questions": "383",
-    "gen_accuracy": "[100%]",
-    "gen_refusals": "[100%]",
-    "gen_fabrication": "[0%]",
-    "held_questions": "126",
-    "held_accuracy": "[__%]",
-    "held_refusals": "[__%]",
-    "held_fabrication": "[__%]",
+    "gen_accuracy": "100%",
+    "gen_refusals": "100%",
+    "gen_fabrication": "0%",
+    "held_questions": "152",
+    "held_accuracy": "76%",
+    "held_refusals": "86%",
+    "held_fabrication": "2.6%",
 }
 TEAM = {
     "team": "[Team name]",

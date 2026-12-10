@@ -29,7 +29,7 @@ Every chat answer and every generated document stores the model's name, version 
 | Ollama | model tag | tag | the model digest reported by the local Ollama server |
 | llama.cpp | `THADAYAM_MODEL` label | file name | the GGUF file at `THADAYAM_MODEL_PATH` (computed once, cached) |
 
-Current rules release: `thadayam-rules 1.0.0`, SHA-256 `d32b4b6ba88d620d40c55e21a0ea894180ada4393dd5e44c80631b93119f9669`. This hash will change with the router update in progress, and the final hash will be recorded here at submission.
+Current rules release: `thadayam-rules 1.0.0`, SHA-256 `1c8c3cd19d6f3564301ba64b789b97cacc9a1fd34b4eb23241cd3b6d715fefd4` (after the router update of December 2026). Any later change to the rules is recorded here with its new hash.
 
 `GET /api/system/model` returns the active name, version, hash and backend, and the System screen shows them.
 
@@ -91,7 +91,7 @@ Runner: `eval/run_eval.py`. The numbers below are for rules mode on the syntheti
 |---|---|---|---|---|---|
 | Generated from case facts (`eval/questions.jsonl`) | 383 (312 answerable, 71 not) | 100% | 100% | 0% | 100 / 100 / 100% |
 | Held-out, written without access to the code (`eval/heldout_questions.jsonl`), before router fixes | 126 (98 / 28) | 61.2% | 92.9% | 1.6% | 54.8 / 73.5 / 54.5% |
-| Held-out v2, after router fixes | to be measured | | | | |
+| Held-out v2, 152 fresh questions written without access to the code or earlier sets (`eval/heldout_v2_questions.jsonl`), after router fixes | 152 (117 / 35) | 76.1% | 85.7% | 2.6% | 74.4 / 74.4 / 79.5% |
 
 - **Accuracy:** the answer contains every expected value, and the verifier passes.
 - **Correct refusal:** an unanswerable question is refused, and an answerable one is not.
