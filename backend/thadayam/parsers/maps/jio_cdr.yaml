@@ -1,0 +1,30 @@
+# Reliance Jio CDR export (XLSX, one sheet per month). Single combined date-time column.
+id: jio_cdr_v1
+title: Jio CDR
+record_type: CDR
+kind: table
+operator: Jio
+file_kinds: [XLSX, XLS, CSV]
+header_search_rows: 40
+required: [calling_no, called_no, datetime, call_type]
+fields:
+  calling_no: [Originating Number, Originating No, A Number, Calling Party]
+  called_no:  [Terminating Number, Terminating No, B Number, Called Party]
+  datetime:   [Start Date & Time, Start Date Time, Call Start Time, Date & Time]
+  duration:   [Duration (sec), Duration Sec, Duration in Seconds]
+  call_type:  [Service Type, Call Category]
+  imei:       [IMEI]
+  imsi:       [IMSI]
+  cell_id:    [Cell Tower ID, Cell Site ID]
+  tower_addr: [Cell Site Address, Cell Tower Address]
+  lat:        [Latitude]
+  lon:        [Longitude]
+  fwd_to:     [Forwarded To, Forwarded Number]
+datetime_formats: ["%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M", "%d-%m-%Y %H:%M:%S"]
+date_formats: ["%d-%b-%Y"]
+call_types:
+  MO: [Voice MO]
+  MT: [Voice MT]
+  SMS_MO: [SMS MO]
+  SMS_MT: [SMS MT]
+  FWD: [Call Forward]

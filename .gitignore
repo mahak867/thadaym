@@ -1,0 +1,16 @@
+.venv/
+.pgdata/
+node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.gguf
+models/
+demo_data/
+eval/results/*.json
+!eval/results/.gitkeep
+_thadayam_output/
+frontend/screenshots/
+docs/reference/*.png
+__pycache__/

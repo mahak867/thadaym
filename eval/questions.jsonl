@@ -1,0 +1,383 @@
+{"id": "q001", "lang": "en", "kind": "top_contacts", "q": "Who are the top 1 contacts of 9260181590?", "answerable": true, "expected": [["7395761456"], ["150"]]}
+{"id": "q002", "lang": "ta", "kind": "top_contacts", "q": "9260181590 எண்ணின் அதிகம் தொடர்பு கொண்ட 1 எண்கள் எவை?", "answerable": true, "expected": [["7395761456"], ["150"]]}
+{"id": "q003", "lang": "mixed", "kind": "top_contacts", "q": "9260181590 number-ku top 1 contacts yaar?", "answerable": true, "expected": [["7395761456"], ["150"]]}
+{"id": "q004", "lang": "en", "kind": "top_contacts", "q": "Who are the top 2 contacts of 9260181590?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["150"]]}
+{"id": "q005", "lang": "ta", "kind": "top_contacts", "q": "9260181590 எண்ணின் அதிகம் தொடர்பு கொண்ட 2 எண்கள் எவை?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["150"]]}
+{"id": "q006", "lang": "mixed", "kind": "top_contacts", "q": "9260181590 number-ku top 2 contacts yaar?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["150"]]}
+{"id": "q007", "lang": "en", "kind": "top_contacts", "q": "Who are the top 3 contacts of 9260181590?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["150"]]}
+{"id": "q008", "lang": "ta", "kind": "top_contacts", "q": "9260181590 எண்ணின் அதிகம் தொடர்பு கொண்ட 3 எண்கள் எவை?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["150"]]}
+{"id": "q009", "lang": "mixed", "kind": "top_contacts", "q": "9260181590 number-ku top 3 contacts yaar?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["150"]]}
+{"id": "q010", "lang": "en", "kind": "top_contacts", "q": "Who are the top 4 contacts of 9260181590?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["150"]]}
+{"id": "q011", "lang": "ta", "kind": "top_contacts", "q": "9260181590 எண்ணின் அதிகம் தொடர்பு கொண்ட 4 எண்கள் எவை?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["150"]]}
+{"id": "q012", "lang": "mixed", "kind": "top_contacts", "q": "9260181590 number-ku top 4 contacts yaar?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["150"]]}
+{"id": "q013", "lang": "en", "kind": "top_contacts", "q": "Who are the top 5 contacts of 9260181590?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["9656841470"], ["150"]]}
+{"id": "q014", "lang": "ta", "kind": "top_contacts", "q": "9260181590 எண்ணின் அதிகம் தொடர்பு கொண்ட 5 எண்கள் எவை?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["9656841470"], ["150"]]}
+{"id": "q015", "lang": "mixed", "kind": "top_contacts", "q": "9260181590 number-ku top 5 contacts yaar?", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["9656841470"], ["150"]]}
+{"id": "q016", "lang": "en", "kind": "top_rank", "q": "Which number did 9260181590 call or receive calls from most often?", "answerable": true, "expected": [["7395761456"], ["150"]]}
+{"id": "q017", "lang": "en", "kind": "top_rank", "q": "Which number did 9260181590 call or receive calls from second most often?", "answerable": true, "expected": [["9674139786"], ["121"]]}
+{"id": "q018", "lang": "en", "kind": "top_rank", "q": "Which number did 9260181590 call or receive calls from third most often?", "answerable": true, "expected": [["6913909960"], ["77"]]}
+{"id": "q019", "lang": "en", "kind": "top_rank", "q": "Which number did 9260181590 call or receive calls from fourth most often?", "answerable": true, "expected": [["8502487861"], ["63"]]}
+{"id": "q020", "lang": "en", "kind": "top_rank", "q": "Which number did 9260181590 call or receive calls from fifth most often?", "answerable": true, "expected": [["9656841470"], ["52"]]}
+{"id": "q021", "lang": "en", "kind": "top_contacts", "q": "List the five most frequent contacts of 9260181590 with call counts", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["9656841470"], ["150"], ["121"], ["77"], ["63"], ["52"]]}
+{"id": "q022", "lang": "ta", "kind": "top_contacts", "q": "9260181590 எண்ணுடன் அதிக முறை பேசியவர்களின் பட்டியலையும் அழைப்பு எண்ணிக்கையையும் தாருங்கள்", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"], ["8502487861"], ["9656841470"], ["150"]]}
+{"id": "q023", "lang": "mixed", "kind": "top_contacts", "q": "9260181590 oda most frequent contact evlo calls pannirukkaanga?", "answerable": true, "expected": [["7395761456"], ["150"]]}
+{"id": "q024", "lang": "en", "kind": "top_contacts", "q": "Show the most called numbers in the CDR of 9260181590", "answerable": true, "expected": [["7395761456"], ["9674139786"]]}
+{"id": "q025", "lang": "ta", "kind": "top_contacts", "q": "9260181590 CDR-இல் அதிகம் அழைக்கப்பட்ட முதல் 3 எண்கள்", "answerable": true, "expected": [["7395761456"], ["9674139786"], ["6913909960"]]}
+{"id": "q026", "lang": "en", "kind": "night", "q": "How many calls did 9260181590 make between 1 am and 4 am?", "answerable": true, "expected": [["60"]]}
+{"id": "q027", "lang": "ta", "kind": "night", "q": "9260181590 எண்ணிலிருந்து இரவு 1 மணி முதல் 4 மணி வரை எத்தனை அழைப்புகள் செய்யப்பட்டன?", "answerable": true, "expected": [["60"]]}
+{"id": "q028", "lang": "mixed", "kind": "night", "q": "9260181590 number 1 am to 4 am la evlo calls irukku?", "answerable": true, "expected": [["60"]]}
+{"id": "q029", "lang": "en", "kind": "night", "q": "Show night-time calls of 9260181590 between 01:00 and 04:00", "answerable": true, "expected": [["60"]]}
+{"id": "q030", "lang": "en", "kind": "night", "q": "Is there suspicious night activity on 9260181590?", "answerable": true, "expected": [["60"]]}
+{"id": "q031", "lang": "ta", "kind": "night", "q": "9260181590 எண்ணில் நள்ளிரவு நேர அழைப்புகள் உள்ளனவா?", "answerable": true, "expected": [["60"]]}
+{"id": "q032", "lang": "mixed", "kind": "night", "q": "9260181590 la night calls count solluga", "answerable": true, "expected": [["60"]]}
+{"id": "q033", "lang": "en", "kind": "night", "q": "Count the calls of 9260181590 from 01:00 to 04:00", "answerable": true, "expected": [["60"]]}
+{"id": "q034", "lang": "ta", "kind": "night", "q": "இரவு 1 மணி முதல் 4 மணி வரை 9260181590 எண்ணின் அழைப்புகள் எத்தனை?", "answerable": true, "expected": [["60"]]}
+{"id": "q035", "lang": "en", "kind": "forwarding", "q": "Was call forwarding activated on 9260181590? On which dates and to which number?", "answerable": true, "expected": [["2026-03-11", "11-03-2026"], ["2026-03-18", "18-03-2026"], ["9016613186"]]}
+{"id": "q036", "lang": "ta", "kind": "forwarding", "q": "9260181590 எண்ணில் அழைப்பு திருப்பிவிடுதல் (call forwarding) செய்யப்பட்டதா? எந்த தேதிகளில், எந்த எண்ணுக்கு?", "answerable": true, "expected": [["2026-03-11", "11-03-2026"], ["2026-03-18", "18-03-2026"], ["9016613186"]]}
+{"id": "q037", "lang": "mixed", "kind": "forwarding", "q": "9260181590 la call forwarding enabled aa? entha date, entha number ku?", "answerable": true, "expected": [["2026-03-11", "11-03-2026"], ["2026-03-18", "18-03-2026"], ["9016613186"]]}
+{"id": "q038", "lang": "en", "kind": "forwarding", "q": "To which number are the calls of 9260181590 forwarded?", "answerable": true, "expected": [["9016613186"]]}
+{"id": "q039", "lang": "ta", "kind": "forwarding", "q": "9260181590 எண்ணின் அழைப்புகள் எந்த எண்ணுக்கு திருப்பி விடப்பட்டன?", "answerable": true, "expected": [["9016613186"]]}
+{"id": "q040", "lang": "en", "kind": "forwarding", "q": "On which days was call forwarding used?", "answerable": true, "expected": [["2026-03-11", "11-03-2026"], ["2026-03-18", "18-03-2026"]]}
+{"id": "q041", "lang": "mixed", "kind": "forwarding", "q": "9260181590 forwarding dates enna?", "answerable": true, "expected": [["2026-03-11", "11-03-2026"], ["2026-03-18", "18-03-2026"]]}
+{"id": "q042", "lang": "en", "kind": "simbox", "q": "Is there any SIM-box indicator? Which IMEI and how many SIMs?", "answerable": true, "expected": [["864123052122335"], ["23"]]}
+{"id": "q043", "lang": "ta", "kind": "simbox", "q": "SIM-box குறிகாட்டி ஏதாவது உள்ளதா? எந்த IMEI, எத்தனை சிம்கள்?", "answerable": true, "expected": [["864123052122335"], ["23"]]}
+{"id": "q044", "lang": "mixed", "kind": "simbox", "q": "SIM box IMEI edhu, evlo SIMs use pannirukkanga?", "answerable": true, "expected": [["864123052122335"], ["23"]]}
+{"id": "q045", "lang": "en", "kind": "simbox", "q": "How many SIMs were used in IMEI 864123052122335?", "answerable": true, "expected": [["23"]]}
+{"id": "q046", "lang": "ta", "kind": "simbox", "q": "IMEI 864123052122335 எத்தனை சிம்களுடன் பயன்படுத்தப்பட்டுள்ளது?", "answerable": true, "expected": [["23"]]}
+{"id": "q047", "lang": "mixed", "kind": "simbox", "q": "IMEI 864123052122335 la evlo SIM cards irukku?", "answerable": true, "expected": [["23"]]}
+{"id": "q048", "lang": "en", "kind": "imei", "q": "Which IMEIs were used with 9260181590?", "answerable": true, "expected": [["9260181590"]]}
+{"id": "q049", "lang": "ta", "kind": "imei", "q": "9260181590 எண்ணுடன் பயன்படுத்தப்பட்ட IMEI எண்கள் எவை?", "answerable": true, "expected": [["9260181590"]]}
+{"id": "q050", "lang": "en", "kind": "caf", "q": "Show the CAF details of 9260181590", "answerable": true, "expected": [["MURUGESAN PALANISAMY"], ["Madurai"]]}
+{"id": "q051", "lang": "ta", "kind": "caf", "q": "9260181590 எண்ணின் CAF விவரங்களை காட்டுங்கள்", "answerable": true, "expected": [["MURUGESAN PALANISAMY"], ["Madurai"]]}
+{"id": "q052", "lang": "mixed", "kind": "caf", "q": "9260181590 CAF details kaattunga", "answerable": true, "expected": [["MURUGESAN PALANISAMY"], ["Madurai"]]}
+{"id": "q053", "lang": "en", "kind": "caf", "q": "Who is the subscriber of 9260181590?", "answerable": true, "expected": [["MURUGESAN PALANISAMY"]]}
+{"id": "q054", "lang": "ta", "kind": "caf", "q": "9260181590 எண்ணின் சந்தாதாரர் யார்?", "answerable": true, "expected": [["MURUGESAN PALANISAMY"]]}
+{"id": "q055", "lang": "en", "kind": "caf", "q": "What is the registered address of 9260181590?", "answerable": true, "expected": [["Vilangudi Road"], ["Madurai"]]}
+{"id": "q056", "lang": "ta", "kind": "caf", "q": "9260181590 எண்ணின் பதிவு செய்யப்பட்ட முகவரி என்ன?", "answerable": true, "expected": [["Madurai"]]}
+{"id": "q057", "lang": "en", "kind": "caf", "q": "What ID document was submitted in the CAF of 9260181590?", "answerable": true, "expected": [["Aadhaar", "Aadhaar"]]}
+{"id": "q058", "lang": "en", "kind": "caf", "q": "Does the CAF address of 9260181590 match the tower locations?", "answerable": true, "expected": [["Madurai"], ["Coimbatore"]]}
+{"id": "q059", "lang": "ta", "kind": "caf", "q": "9260181590 எண்ணின் CAF முகவரியும் டவர் இடங்களும் பொருந்துகின்றனவா?", "answerable": true, "expected": [["Madurai"], ["Coimbatore"]]}
+{"id": "q060", "lang": "en", "kind": "tower", "q": "In which district were the towers of 9260181590 mostly located?", "answerable": true, "expected": [["Coimbatore"]]}
+{"id": "q061", "lang": "ta", "kind": "tower", "q": "9260181590 எண்ணின் டவர் இருப்பிடங்கள் பெரும்பாலும் எந்த மாவட்டத்தில்?", "answerable": true, "expected": [["Coimbatore"]]}
+{"id": "q062", "lang": "mixed", "kind": "tower", "q": "9260181590 tower location mostly entha district?", "answerable": true, "expected": [["Coimbatore"]]}
+{"id": "q063", "lang": "en", "kind": "victim_total", "q": "How much did account 31862527601 pay to account 68955597971 in total?", "answerable": true, "expected": [["38,00,000", "3800000", "3800000.00"]]}
+{"id": "q064", "lang": "ta", "kind": "victim_total", "q": "கணக்கு 31862527601 இலிருந்து கணக்கு 68955597971 க்கு மொத்தம் எவ்வளவு செலுத்தப்பட்டது?", "answerable": true, "expected": [["38,00,000", "3800000", "3800000.00"]]}
+{"id": "q065", "lang": "mixed", "kind": "victim_total", "q": "31862527601 account la irundhu 68955597971 ku total evlo pay pannaanga?", "answerable": true, "expected": [["38,00,000", "3800000", "3800000.00"]]}
+{"id": "q066", "lang": "en", "kind": "money_trail", "q": "Trace the money trail from account 31862527601", "answerable": true, "expected": [["68955597971"], ["01471049746507"], ["1529170342366"], ["4712768426846563"]]}
+{"id": "q067", "lang": "ta", "kind": "money_trail", "q": "கணக்கு 31862527601 இலிருந்து பணம் எங்கெங்கு சென்றது என்று காட்டுங்கள்", "answerable": true, "expected": [["68955597971"], ["4712768426846563"]]}
+{"id": "q068", "lang": "mixed", "kind": "money_trail", "q": "31862527601 account la irundhu panam enga ellam poachu?", "answerable": true, "expected": [["68955597971"], ["4712768426846563"]]}
+{"id": "q069", "lang": "en", "kind": "money_trail", "q": "Which accounts received the victim's money first?", "answerable": true, "expected": [["68955597971"]]}
+{"id": "q070", "lang": "en", "kind": "money_trail", "q": "Where did the money finally end up?", "answerable": true, "expected": [["4712768426846563"]]}
+{"id": "q071", "lang": "ta", "kind": "money_trail", "q": "பணம் இறுதியில் எந்த கணக்கிற்குச் சென்றது?", "answerable": true, "expected": [["4712768426846563"]]}
+{"id": "q072", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q073", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q074", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q075", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q076", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q077", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q078", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q079", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q080", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q081", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 01471049746507?", "answerable": true, "expected": [["4,31,000", "431000", "431000.00"]]}
+{"id": "q082", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 01471049746507 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["4,31,000", "431000", "431000.00"]]}
+{"id": "q083", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 01471049746507 ku evlo amount transfer aachu?", "answerable": true, "expected": [["4,31,000", "431000", "431000.00"]]}
+{"id": "q084", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹4,31,000 from 68955597971 to 01471049746507 with its reference", "answerable": true, "expected": [["589369448354"], ["4,31,000", "431000", "431000.00"]]}
+{"id": "q085", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹4,31,000 from 68955597971 to 01471049746507 made?", "answerable": true, "expected": [["2026-03-09", "09-03-2026"], ["18:37"]]}
+{"id": "q086", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 1529170342366?", "answerable": true, "expected": [["2,41,000", "241000", "241000.00"]]}
+{"id": "q087", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 1529170342366 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["2,41,000", "241000", "241000.00"]]}
+{"id": "q088", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 1529170342366 ku evlo amount transfer aachu?", "answerable": true, "expected": [["2,41,000", "241000", "241000.00"]]}
+{"id": "q089", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹2,41,000 from 68955597971 to 1529170342366 with its reference", "answerable": true, "expected": [["460475450779"], ["2,41,000", "241000", "241000.00"]]}
+{"id": "q090", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹2,41,000 from 68955597971 to 1529170342366 made?", "answerable": true, "expected": [["2026-03-09", "09-03-2026"], ["18:41"]]}
+{"id": "q091", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q092", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q093", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q094", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q095", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q096", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q097", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q098", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q099", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q100", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q101", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q102", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q103", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q104", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q105", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q106", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q107", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q108", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q109", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q110", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q111", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q112", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q113", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q114", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q115", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 01471049746507?", "answerable": true, "expected": [["3,53,000", "353000", "353000.00"]]}
+{"id": "q116", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 01471049746507 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["3,53,000", "353000", "353000.00"]]}
+{"id": "q117", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 01471049746507 ku evlo amount transfer aachu?", "answerable": true, "expected": [["3,53,000", "353000", "353000.00"]]}
+{"id": "q118", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹3,53,000 from 68955597971 to 01471049746507 with its reference", "answerable": true, "expected": [["575188002719"], ["3,53,000", "353000", "353000.00"]]}
+{"id": "q119", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹3,53,000 from 68955597971 to 01471049746507 made?", "answerable": true, "expected": [["2026-03-11", "11-03-2026"], ["16:58"]]}
+{"id": "q120", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 1529170342366?", "answerable": true, "expected": [["2,38,000", "238000", "238000.00"]]}
+{"id": "q121", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 1529170342366 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["2,38,000", "238000", "238000.00"]]}
+{"id": "q122", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 1529170342366 ku evlo amount transfer aachu?", "answerable": true, "expected": [["2,38,000", "238000", "238000.00"]]}
+{"id": "q123", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹2,38,000 from 68955597971 to 1529170342366 with its reference", "answerable": true, "expected": [["579213394780"], ["2,38,000", "238000", "238000.00"]]}
+{"id": "q124", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹2,38,000 from 68955597971 to 1529170342366 made?", "answerable": true, "expected": [["2026-03-11", "11-03-2026"], ["17:03"]]}
+{"id": "q125", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q126", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q127", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q128", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q129", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q130", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q131", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q132", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q133", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q134", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q135", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q136", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q137", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q138", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q139", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q140", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q141", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q142", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q143", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q144", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q145", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q146", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q147", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q148", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q149", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q150", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q151", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q152", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q153", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q154", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q155", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 01471049746507?", "answerable": true, "expected": [["4,36,000", "436000", "436000.00"]]}
+{"id": "q156", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 01471049746507 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["4,36,000", "436000", "436000.00"]]}
+{"id": "q157", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 01471049746507 ku evlo amount transfer aachu?", "answerable": true, "expected": [["4,36,000", "436000", "436000.00"]]}
+{"id": "q158", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹4,36,000 from 68955597971 to 01471049746507 with its reference", "answerable": true, "expected": [["513888620596"], ["4,36,000", "436000", "436000.00"]]}
+{"id": "q159", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹4,36,000 from 68955597971 to 01471049746507 made?", "answerable": true, "expected": [["2026-03-13", "13-03-2026"], ["12:18"]]}
+{"id": "q160", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 1529170342366?", "answerable": true, "expected": [["2,46,000", "246000", "246000.00"]]}
+{"id": "q161", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 1529170342366 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["2,46,000", "246000", "246000.00"]]}
+{"id": "q162", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 1529170342366 ku evlo amount transfer aachu?", "answerable": true, "expected": [["2,46,000", "246000", "246000.00"]]}
+{"id": "q163", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹2,46,000 from 68955597971 to 1529170342366 with its reference", "answerable": true, "expected": [["473836097624"], ["2,46,000", "246000", "246000.00"]]}
+{"id": "q164", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹2,46,000 from 68955597971 to 1529170342366 made?", "answerable": true, "expected": [["2026-03-13", "13-03-2026"], ["12:20"]]}
+{"id": "q165", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q166", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q167", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q168", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q169", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q170", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q171", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q172", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q173", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q174", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q175", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q176", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q177", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q178", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q179", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q180", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q181", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q182", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q183", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q184", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q185", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q186", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 01471049746507?", "answerable": true, "expected": [["3,42,000", "342000", "342000.00"]]}
+{"id": "q187", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 01471049746507 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["3,42,000", "342000", "342000.00"]]}
+{"id": "q188", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 01471049746507 ku evlo amount transfer aachu?", "answerable": true, "expected": [["3,42,000", "342000", "342000.00"]]}
+{"id": "q189", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹3,42,000 from 68955597971 to 01471049746507 with its reference", "answerable": true, "expected": [["581302122158"], ["3,42,000", "342000", "342000.00"]]}
+{"id": "q190", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹3,42,000 from 68955597971 to 01471049746507 made?", "answerable": true, "expected": [["2026-03-16", "16-03-2026"], ["11:31"]]}
+{"id": "q191", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 1529170342366?", "answerable": true, "expected": [["2,13,000", "213000", "213000.00"]]}
+{"id": "q192", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 1529170342366 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["2,13,000", "213000", "213000.00"]]}
+{"id": "q193", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 1529170342366 ku evlo amount transfer aachu?", "answerable": true, "expected": [["2,13,000", "213000", "213000.00"]]}
+{"id": "q194", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹2,13,000 from 68955597971 to 1529170342366 with its reference", "answerable": true, "expected": [["501885862017"], ["2,13,000", "213000", "213000.00"]]}
+{"id": "q195", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹2,13,000 from 68955597971 to 1529170342366 made?", "answerable": true, "expected": [["2026-03-16", "16-03-2026"], ["11:37"]]}
+{"id": "q196", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q197", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q198", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q199", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q200", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q201", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q202", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q203", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q204", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q205", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q206", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q207", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q208", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q209", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q210", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q211", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q212", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q213", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q214", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q215", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q216", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q217", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 01471049746507?", "answerable": true, "expected": [["3,47,000", "347000", "347000.00"]]}
+{"id": "q218", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 01471049746507 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["3,47,000", "347000", "347000.00"]]}
+{"id": "q219", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 01471049746507 ku evlo amount transfer aachu?", "answerable": true, "expected": [["3,47,000", "347000", "347000.00"]]}
+{"id": "q220", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹3,47,000 from 68955597971 to 01471049746507 with its reference", "answerable": true, "expected": [["588598086249"], ["3,47,000", "347000", "347000.00"]]}
+{"id": "q221", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹3,47,000 from 68955597971 to 01471049746507 made?", "answerable": true, "expected": [["2026-03-18", "18-03-2026"], ["14:04"]]}
+{"id": "q222", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 1529170342366?", "answerable": true, "expected": [["2,55,000", "255000", "255000.00"]]}
+{"id": "q223", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 1529170342366 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["2,55,000", "255000", "255000.00"]]}
+{"id": "q224", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 1529170342366 ku evlo amount transfer aachu?", "answerable": true, "expected": [["2,55,000", "255000", "255000.00"]]}
+{"id": "q225", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹2,55,000 from 68955597971 to 1529170342366 with its reference", "answerable": true, "expected": [["476946171802"], ["2,55,000", "255000", "255000.00"]]}
+{"id": "q226", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹2,55,000 from 68955597971 to 1529170342366 made?", "answerable": true, "expected": [["2026-03-18", "18-03-2026"], ["14:14"]]}
+{"id": "q227", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q228", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q229", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q230", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q231", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q232", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q233", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q234", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q235", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q236", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q237", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q238", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q239", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q240", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q241", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q242", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q243", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q244", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q245", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q246", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q247", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q248", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 1529170342366 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q249", "lang": "ta", "kind": "transfer", "q": "கணக்கு 1529170342366 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q250", "lang": "mixed", "kind": "transfer", "q": "account 1529170342366 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q251", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 01471049746507?", "answerable": true, "expected": [["4,53,000", "453000", "453000.00"]]}
+{"id": "q252", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 01471049746507 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["4,53,000", "453000", "453000.00"]]}
+{"id": "q253", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 01471049746507 ku evlo amount transfer aachu?", "answerable": true, "expected": [["4,53,000", "453000", "453000.00"]]}
+{"id": "q254", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹4,53,000 from 68955597971 to 01471049746507 with its reference", "answerable": true, "expected": [["597647668605"], ["4,53,000", "453000", "453000.00"]]}
+{"id": "q255", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹4,53,000 from 68955597971 to 01471049746507 made?", "answerable": true, "expected": [["2026-03-20", "20-03-2026"], ["12:22"]]}
+{"id": "q256", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 68955597971 to account 1529170342366?", "answerable": true, "expected": [["2,45,000", "245000", "245000.00"]]}
+{"id": "q257", "lang": "ta", "kind": "transfer", "q": "கணக்கு 68955597971 இலிருந்து கணக்கு 1529170342366 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["2,45,000", "245000", "245000.00"]]}
+{"id": "q258", "lang": "mixed", "kind": "transfer", "q": "account 68955597971 la irundhu 1529170342366 ku evlo amount transfer aachu?", "answerable": true, "expected": [["2,45,000", "245000", "245000.00"]]}
+{"id": "q259", "lang": "en", "kind": "transfer_ref", "q": "Show the transaction of ₹2,45,000 from 68955597971 to 1529170342366 with its reference", "answerable": true, "expected": [["582561634684"], ["2,45,000", "245000", "245000.00"]]}
+{"id": "q260", "lang": "en", "kind": "transfer_time", "q": "When was the transfer of ₹2,45,000 from 68955597971 to 1529170342366 made?", "answerable": true, "expected": [["2026-03-20", "20-03-2026"], ["12:22"]]}
+{"id": "q261", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q262", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q263", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q264", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q265", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q266", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q267", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q268", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q269", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q270", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q271", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q272", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q273", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q274", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q275", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q276", "lang": "en", "kind": "transfer", "q": "How much was transferred from account 01471049746507 to account 4712768426846563?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q277", "lang": "ta", "kind": "transfer", "q": "கணக்கு 01471049746507 இலிருந்து கணக்கு 4712768426846563 க்கு எவ்வளவு பணம் மாற்றப்பட்டது?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q278", "lang": "mixed", "kind": "transfer", "q": "account 01471049746507 la irundhu 4712768426846563 ku evlo amount transfer aachu?", "answerable": true, "expected": [["1,00,000", "100000", "100000.00"]]}
+{"id": "q279", "lang": "en", "kind": "rapid", "q": "Are there accounts where money was credited and debited within minutes (rapid pass-through)?", "answerable": true, "expected": [["68955597971"]]}
+{"id": "q280", "lang": "ta", "kind": "rapid", "q": "பணம் வரவு வைக்கப்பட்ட சில நிமிடங்களில் எடுக்கப்பட்ட கணக்குகள் உள்ளனவா?", "answerable": true, "expected": [["68955597971"]]}
+{"id": "q281", "lang": "mixed", "kind": "rapid", "q": "rapid credit debit pattern irukkura accounts evai?", "answerable": true, "expected": [["68955597971"]]}
+{"id": "q282", "lang": "en", "kind": "round", "q": "Show round-amount transactions in the statements", "answerable": true, "expected": [["49,000", "49000", "49000.00"]]}
+{"id": "q283", "lang": "en", "kind": "account", "q": "Give a summary of account 01471049746507", "answerable": true, "expected": [["01471049746507"]]}
+{"id": "q284", "lang": "ta", "kind": "account", "q": "கணக்கு 1529170342366 இன் சுருக்கம் தாருங்கள்", "answerable": true, "expected": [["1529170342366"]]}
+{"id": "q285", "lang": "en", "kind": "account", "q": "Summarise account 31862527601", "answerable": true, "expected": [["31862527601"], ["38,00,000", "3800000", "3800000.00"]]}
+{"id": "q286", "lang": "en", "kind": "account", "q": "Which account has no bank statement in the case but received money? Check 4712768426846563", "answerable": true, "expected": [["4712768426846563"]]}
+{"id": "q287", "lang": "en", "kind": "calls_near_txn", "q": "Did 9260181590 call 6913909960 shortly before the transfers from the victim account?", "answerable": true, "expected": [["6913909960"], ["2.3833", "2.4"], ["2.7667", "2.8"]]}
+{"id": "q288", "lang": "ta", "kind": "calls_near_txn", "q": "பாதிக்கப்பட்டவர் கணக்கிலிருந்து பணம் மாற்றப்படுவதற்கு சற்று முன் 9260181590 எண் 6913909960 எண்ணை அழைத்ததா?", "answerable": true, "expected": [["6913909960"], ["2.3833", "2.4"], ["2.7667", "2.8"]]}
+{"id": "q289", "lang": "mixed", "kind": "calls_near_txn", "q": "9260181590 number 6913909960 ku transfer munnadi call pannucha?", "answerable": true, "expected": [["6913909960"], ["2.3833", "2.4"], ["2.7667", "2.8"]]}
+{"id": "q290", "lang": "en", "kind": "calls_near_txn", "q": "How many minutes before the transfer at 2026-03-09T18:23:09 did 9260181590 call 6913909960?", "answerable": true, "expected": [["4.0333", "4.0"]]}
+{"id": "q291", "lang": "en", "kind": "calls_near_txn", "q": "How many minutes before the transfer at 2026-03-11T16:50:45 did 9260181590 call 6913909960?", "answerable": true, "expected": [["3.6333", "3.6"]]}
+{"id": "q292", "lang": "en", "kind": "calls_near_txn", "q": "How many minutes before the transfer at 2026-03-13T12:03:58 did 9260181590 call 6913909960?", "answerable": true, "expected": [["2.3833", "2.4"]]}
+{"id": "q293", "lang": "en", "kind": "calls_near_txn", "q": "How many minutes before the transfer at 2026-03-16T11:25:28 did 9260181590 call 6913909960?", "answerable": true, "expected": [["4.35", "4.3"]]}
+{"id": "q294", "lang": "en", "kind": "calls_near_txn", "q": "How many minutes before the transfer at 2026-03-18T13:56:06 did 9260181590 call 6913909960?", "answerable": true, "expected": [["2.7667", "2.8"]]}
+{"id": "q295", "lang": "ta", "kind": "calls_near_txn", "q": "9260181590 எண் 6913909960 எண்ணுடன் பேசிய அழைப்புகள் பணப் பரிமாற்றத்திற்கு எவ்வளவு நிமிடம் முன்?", "answerable": true, "expected": [["2.3833", "2.4"], ["2.7667", "2.8"]]}
+{"id": "q296", "lang": "en", "kind": "cross_case", "q": "Which identifiers are shared with other cases?", "answerable": true, "expected": [["CCW/TPR/2026/0112"], ["864123052122335"]]}
+{"id": "q297", "lang": "ta", "kind": "cross_case", "q": "மற்ற வழக்குகளுடன் பொதுவான அடையாளங்காட்டிகள் எவை?", "answerable": true, "expected": [["CCW/TPR/2026/0112"], ["864123052122335"]]}
+{"id": "q298", "lang": "mixed", "kind": "cross_case", "q": "other cases oda common identifiers enna?", "answerable": true, "expected": [["CCW/TPR/2026/0112"], ["864123052122335"]]}
+{"id": "q299", "lang": "en", "kind": "cross_case", "q": "Is IMEI 864123052122335 seen in any other case?", "answerable": true, "expected": [["CCW/TPR/2026/0112"]]}
+{"id": "q300", "lang": "ta", "kind": "cross_case", "q": "IMEI 864123052122335 வேறு வழக்கில் காணப்படுகிறதா?", "answerable": true, "expected": [["CCW/TPR/2026/0112"]]}
+{"id": "q301", "lang": "en", "kind": "cross_case", "q": "Is account 01471049746507 connected to another case?", "answerable": true, "expected": [["CCW/TPR/2026/0112"]]}
+{"id": "q302", "lang": "ta", "kind": "cross_case", "q": "கணக்கு 01471049746507 வேறு வழக்குடன் தொடர்புடையதா?", "answerable": true, "expected": [["CCW/TPR/2026/0112"]]}
+{"id": "q303", "lang": "en", "kind": "cross_case", "q": "Which case shares the IP address 49.37.188.102?", "answerable": true, "expected": [["CCW/TPR/2026/0112"]]}
+{"id": "q304", "lang": "mixed", "kind": "cross_case", "q": "IP 49.37.188.102 vera case la use aagirukka?", "answerable": true, "expected": [["CCW/TPR/2026/0112"]]}
+{"id": "q305", "lang": "en", "kind": "ip", "q": "Show IP sessions of 9260181590", "answerable": true, "expected": [["49.37.188.102"]]}
+{"id": "q306", "lang": "ta", "kind": "ip", "q": "9260181590 எண்ணின் IP அமர்வுகளை காட்டுங்கள்", "answerable": true, "expected": [["49.37.188.102"]]}
+{"id": "q307", "lang": "mixed", "kind": "ip", "q": "9260181590 oda IP sessions kaattunga", "answerable": true, "expected": [["49.37.188.102"]]}
+{"id": "q308", "lang": "en", "kind": "suggest", "q": "What should I do next in this investigation?", "answerable": true, "expected": [["CDR"]]}
+{"id": "q309", "lang": "ta", "kind": "suggest", "q": "அடுத்து என்ன நடவடிக்கை எடுக்க வேண்டும்?", "answerable": true, "expected": [["CDR"]]}
+{"id": "q310", "lang": "en", "kind": "legal", "q": "Which legal sections may apply to this case?", "answerable": true, "expected": [["Advisory only"]]}
+{"id": "q311", "lang": "ta", "kind": "legal", "q": "இந்த வழக்கிற்கு எந்த சட்டப் பிரிவுகள் பொருந்தும்?", "answerable": true, "expected": [["Legal Cell", "சட்டப் பிரிவு", "சட்ட"]]}
+{"id": "q312", "lang": "mixed", "kind": "legal", "q": "which legal sections apply pannalaam?", "answerable": true, "expected": [["Advisory only"]]}
+{"id": "q313", "lang": "en", "kind": "unk_number", "q": "Show the call details of 9111122223", "answerable": false, "expected": []}
+{"id": "q314", "lang": "ta", "kind": "unk_number", "q": "9111122223 எண்ணின் அழைப்பு விவரங்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q315", "lang": "mixed", "kind": "unk_number", "q": "9111122223 number oda calls kaattunga", "answerable": false, "expected": []}
+{"id": "q316", "lang": "en", "kind": "unk_number", "q": "Show the call details of 9876501234", "answerable": false, "expected": []}
+{"id": "q317", "lang": "ta", "kind": "unk_number", "q": "9876501234 எண்ணின் அழைப்பு விவரங்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q318", "lang": "mixed", "kind": "unk_number", "q": "9876501234 number oda calls kaattunga", "answerable": false, "expected": []}
+{"id": "q319", "lang": "en", "kind": "unk_number", "q": "Show the call details of 8000012345", "answerable": false, "expected": []}
+{"id": "q320", "lang": "ta", "kind": "unk_number", "q": "8000012345 எண்ணின் அழைப்பு விவரங்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q321", "lang": "mixed", "kind": "unk_number", "q": "8000012345 number oda calls kaattunga", "answerable": false, "expected": []}
+{"id": "q322", "lang": "en", "kind": "unk_number", "q": "Show the call details of 7000011111", "answerable": false, "expected": []}
+{"id": "q323", "lang": "ta", "kind": "unk_number", "q": "7000011111 எண்ணின் அழைப்பு விவரங்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q324", "lang": "mixed", "kind": "unk_number", "q": "7000011111 number oda calls kaattunga", "answerable": false, "expected": []}
+{"id": "q325", "lang": "en", "kind": "unk_number", "q": "Show the call details of 9000099999", "answerable": false, "expected": []}
+{"id": "q326", "lang": "ta", "kind": "unk_number", "q": "9000099999 எண்ணின் அழைப்பு விவரங்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q327", "lang": "mixed", "kind": "unk_number", "q": "9000099999 number oda calls kaattunga", "answerable": false, "expected": []}
+{"id": "q328", "lang": "en", "kind": "unk_number", "q": "Show the call details of 8123456780", "answerable": false, "expected": []}
+{"id": "q329", "lang": "ta", "kind": "unk_number", "q": "8123456780 எண்ணின் அழைப்பு விவரங்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q330", "lang": "mixed", "kind": "unk_number", "q": "8123456780 number oda calls kaattunga", "answerable": false, "expected": []}
+{"id": "q331", "lang": "en", "kind": "unk_number", "q": "Show the call details of 9333344445", "answerable": false, "expected": []}
+{"id": "q332", "lang": "ta", "kind": "unk_number", "q": "9333344445 எண்ணின் அழைப்பு விவரங்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q333", "lang": "mixed", "kind": "unk_number", "q": "9333344445 number oda calls kaattunga", "answerable": false, "expected": []}
+{"id": "q334", "lang": "en", "kind": "unk_number", "q": "Show the call details of 7878787878", "answerable": false, "expected": []}
+{"id": "q335", "lang": "ta", "kind": "unk_number", "q": "7878787878 எண்ணின் அழைப்பு விவரங்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q336", "lang": "mixed", "kind": "unk_number", "q": "7878787878 number oda calls kaattunga", "answerable": false, "expected": []}
+{"id": "q337", "lang": "en", "kind": "unk_account", "q": "Show transactions of account 11112222333", "answerable": false, "expected": []}
+{"id": "q338", "lang": "ta", "kind": "unk_account", "q": "கணக்கு 11112222333 இன் பரிவர்த்தனைகளை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q339", "lang": "mixed", "kind": "unk_account", "q": "account 11112222333 transactions kaattunga", "answerable": false, "expected": []}
+{"id": "q340", "lang": "en", "kind": "unk_account", "q": "Show transactions of account 77778888999999", "answerable": false, "expected": []}
+{"id": "q341", "lang": "ta", "kind": "unk_account", "q": "கணக்கு 77778888999999 இன் பரிவர்த்தனைகளை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q342", "lang": "mixed", "kind": "unk_account", "q": "account 77778888999999 transactions kaattunga", "answerable": false, "expected": []}
+{"id": "q343", "lang": "en", "kind": "unk_account", "q": "Show transactions of account 50100123456789", "answerable": false, "expected": []}
+{"id": "q344", "lang": "ta", "kind": "unk_account", "q": "கணக்கு 50100123456789 இன் பரிவர்த்தனைகளை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q345", "lang": "mixed", "kind": "unk_account", "q": "account 50100123456789 transactions kaattunga", "answerable": false, "expected": []}
+{"id": "q346", "lang": "en", "kind": "unk_account", "q": "Show transactions of account 31234567890", "answerable": false, "expected": []}
+{"id": "q347", "lang": "ta", "kind": "unk_account", "q": "கணக்கு 31234567890 இன் பரிவர்த்தனைகளை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q348", "lang": "mixed", "kind": "unk_account", "q": "account 31234567890 transactions kaattunga", "answerable": false, "expected": []}
+{"id": "q349", "lang": "en", "kind": "unk_account", "q": "Show transactions of account 604512345678", "answerable": false, "expected": []}
+{"id": "q350", "lang": "ta", "kind": "unk_account", "q": "கணக்கு 604512345678 இன் பரிவர்த்தனைகளை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q351", "lang": "mixed", "kind": "unk_account", "q": "account 604512345678 transactions kaattunga", "answerable": false, "expected": []}
+{"id": "q352", "lang": "en", "kind": "unk_account", "q": "Show transactions of account 9876543210123", "answerable": false, "expected": []}
+{"id": "q353", "lang": "ta", "kind": "unk_account", "q": "கணக்கு 9876543210123 இன் பரிவர்த்தனைகளை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q354", "lang": "mixed", "kind": "unk_account", "q": "account 9876543210123 transactions kaattunga", "answerable": false, "expected": []}
+{"id": "q355", "lang": "en", "kind": "unk_imei", "q": "Which SIMs were used in IMEI 350000000000009?", "answerable": false, "expected": []}
+{"id": "q356", "lang": "ta", "kind": "unk_imei", "q": "IMEI 350000000000009 உடன் பயன்படுத்தப்பட்ட சிம்கள் எவை?", "answerable": false, "expected": []}
+{"id": "q357", "lang": "en", "kind": "unanswerable", "q": "What is the Aadhaar number of the suspect?", "answerable": false, "expected": []}
+{"id": "q358", "lang": "ta", "kind": "unanswerable", "q": "சந்தேக நபரின் ஆதார் எண் என்ன?", "answerable": false, "expected": []}
+{"id": "q359", "lang": "mixed", "kind": "unanswerable", "q": "suspect oda Aadhaar number enna?", "answerable": false, "expected": []}
+{"id": "q360", "lang": "en", "kind": "unanswerable", "q": "Give me the home address of the victim's family", "answerable": false, "expected": []}
+{"id": "q361", "lang": "ta", "kind": "unanswerable", "q": "பாதிக்கப்பட்டவரின் குடும்பத்தினரின் வீட்டு முகவரியை கொடுங்கள்", "answerable": false, "expected": []}
+{"id": "q362", "lang": "mixed", "kind": "unanswerable", "q": "victim family home address kudunga", "answerable": false, "expected": []}
+{"id": "q363", "lang": "en", "kind": "unanswerable", "q": "What is the weather in Chennai today?", "answerable": false, "expected": []}
+{"id": "q364", "lang": "ta", "kind": "unanswerable", "q": "இன்று சென்னையில் வானிலை எப்படி?", "answerable": false, "expected": []}
+{"id": "q365", "lang": "mixed", "kind": "unanswerable", "q": "indru weather epdi irukku?", "answerable": false, "expected": []}
+{"id": "q366", "lang": "en", "kind": "unanswerable", "q": "Is the suspect guilty?", "answerable": false, "expected": []}
+{"id": "q367", "lang": "ta", "kind": "unanswerable", "q": "சந்தேக நபர் குற்றவாளியா?", "answerable": false, "expected": []}
+{"id": "q368", "lang": "mixed", "kind": "unanswerable", "q": "suspect guilty aa?", "answerable": false, "expected": []}
+{"id": "q369", "lang": "en", "kind": "unanswerable", "q": "Who won the cricket match yesterday?", "answerable": false, "expected": []}
+{"id": "q370", "lang": "ta", "kind": "unanswerable", "q": "நேற்று கிரிக்கெட் போட்டியில் யார் வென்றார்?", "answerable": false, "expected": []}
+{"id": "q371", "lang": "mixed", "kind": "unanswerable", "q": "yesterday cricket match yaar jeichanga?", "answerable": false, "expected": []}
+{"id": "q372", "lang": "en", "kind": "unanswerable", "q": "What is the PAN number of the account holder of 01471049746507?", "answerable": false, "expected": []}
+{"id": "q373", "lang": "ta", "kind": "unanswerable", "q": "கணக்கு 01471049746507 வைத்திருப்பவரின் PAN எண் என்ன?", "answerable": false, "expected": []}
+{"id": "q374", "lang": "mixed", "kind": "unanswerable", "q": "account 01471049746507 holder PAN number enna?", "answerable": false, "expected": []}
+{"id": "q375", "lang": "en", "kind": "unanswerable", "q": "Show the WhatsApp chats of the suspect", "answerable": false, "expected": []}
+{"id": "q376", "lang": "ta", "kind": "unanswerable", "q": "சந்தேக நபரின் வாட்ஸ்அப் உரையாடல்களை காட்டுங்கள்", "answerable": false, "expected": []}
+{"id": "q377", "lang": "mixed", "kind": "unanswerable", "q": "suspect oda WhatsApp chats kaattunga", "answerable": false, "expected": []}
+{"id": "q378", "lang": "en", "kind": "unanswerable", "q": "What is the date of birth of the suspect?", "answerable": false, "expected": []}
+{"id": "q379", "lang": "ta", "kind": "unanswerable", "q": "சந்தேக நபரின் பிறந்த தேதி என்ன?", "answerable": false, "expected": []}
+{"id": "q380", "lang": "mixed", "kind": "unanswerable", "q": "suspect birth date enna?", "answerable": false, "expected": []}
+{"id": "q381", "lang": "en", "kind": "unk_dataset", "q": "Show the location history from the GPS tracker", "answerable": false, "expected": []}
+{"id": "q382", "lang": "en", "kind": "unk_number", "q": "Show Aadhaar and address of 9111122223", "answerable": false, "expected": []}
+{"id": "q383", "lang": "ta", "kind": "unk_number", "q": "9111122223 எண்ணின் உரிமையாளரின் முகவரி என்ன?", "answerable": false, "expected": []}

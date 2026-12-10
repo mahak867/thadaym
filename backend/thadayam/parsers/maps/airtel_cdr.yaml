@@ -1,0 +1,31 @@
+# Airtel CDR export (CSV or XLSX). Date and time are separate columns.
+id: airtel_cdr_v1
+title: Airtel CDR
+record_type: CDR
+kind: table
+operator: Airtel
+file_kinds: [CSV, XLSX, XLS]
+header_search_rows: 40
+required: [calling_no, called_no, date, time, call_type]
+fields:
+  calling_no: [Calling No, Calling Number, A Party No, A Party, Originating No]
+  called_no:  [Called No, Called Number, B Party No, B Party, Terminating No]
+  date:       [Call Date, Date, Start Date]
+  time:       [Call Time, Time, Start Time]
+  duration:   [Dur(s), Duration, Duration (sec), Call Duration]
+  call_type:  [Call Type, Type, Service Type]
+  imei:       [IMEI, IMEI No]
+  imsi:       [IMSI, IMSI No]
+  cell_id:    [First Cell ID, Cell ID, Cell Id, LAC-CI]
+  tower_addr: [First Cell Address, Cell Address, Site Address, Tower Location]
+  lat:        [Lat, Latitude]
+  lon:        [Long, Lon, Longitude]
+  fwd_to:     [Fwd To, Forwarded To, Forwarded Number, Call Forward Number]
+date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d"]
+time_formats: ["%H:%M:%S", "%H:%M"]
+call_types:
+  MO: [MOC]
+  MT: [MTC]
+  SMS_MO: [SMS-MO]
+  SMS_MT: [SMS-MT]
+  FWD: [CFW]

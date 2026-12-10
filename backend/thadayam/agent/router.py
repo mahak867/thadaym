@@ -1,0 +1,668 @@
+"""Rule-based intent + entity extraction for Tamil, English and mixed questions.
+
+``route(question, history, ctx) -> Plan``. The plan lists tool calls (name + params). Nothing here touches the
+database except through the optional ``CaseContext`` used to type identifiers and anchor relative dates.
+
+Relative dates ("last month", "கடந்த மாதம்") are resolved against the *latest date present in the case data*
+(``ctx.max_date``): "last month" is the calendar month before the month of that date.
+"""
+from __future__ import annotations
+
+import calendar
+import re
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from typing import Any
+
+from .context import CaseContext
+from .lang import to_ascii_digits
+
+# --------------------------------------------------------------------------- months
+_MONTHS_EN = {"january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7, "august": 8,
+              "september": 9, "october": 10, "november": 11, "december": 12, "jan": 1, "feb": 2, "mar": 3, "apr": 4,
+              "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12}
+_MONTHS_TA = {"ஜனவரி": 1, "பிப்ரவரி": 2, "மார்ச்": 3, "ஏப்ரல்": 4, "மே": 5, "ஜூன்": 6, "ஜூலை": 7, "ஆகஸ்ட்": 8, "செப்டம்பர்": 9,
+              "அக்டோபர்": 10, "நவம்பர்": 11, "டிசம்பர்": 12}
+MONTHS = {**_MONTHS_EN, **_MONTHS_TA}
+_MON_ALT = "|".join(sorted(MONTHS, key=len, reverse=True))
+_SPEC = r"[\s\-:,.–—]*"
+
+# --------------------------------------------------------------------------- entities
+IP_RE = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
+PHONE_SPACED_RE = re.compile(r"(?<![\d])(?:\+?91[ -]?)?([6-9]\d{4})[ -](\d{5})(?!\d)")
+DIGITS_RE = re.compile(r"(?<!\d)\d{9,18}(?!\d)")
+ACCOUNT_KW = re.compile(r"(account|a/c|acct|acc\.?\s*no|கணக்கு|கணக்கின்|கணக்கில்|kanakku|खाता)", re.I)
+IMEI_KW = re.compile(r"(imei|handset|ஐஎம்இஐ|ஐ\.?எம்\.?இ\.?ஐ|சாதன)", re.I)
+
+
+@dataclass
+class Plan:
+    """Routing decision for one question."""
+    intent: str
+    calls: list[dict] = field(default_factory=list)
+    entities: dict = field(default_factory=dict)
+    clarify: str | None = None          # a required slot that could not be filled ("number", "account")
+    refuse: str | None = None           # "sensitive" | "document" | "unknown"
+    from_history: list[str] = field(default_factory=list)
+    date_note: dict | None = None       # {"label","start","end"} for relative dates, shown to the IO
+
+
+def _mask(text: str, m: re.Match) -> str:
+    return text[:m.start()] + " " * (m.end() - m.start()) + text[m.end():]
+
+
+def extract_identifiers(text: str, ctx: CaseContext | None = None) -> dict:
+    """phones, accounts, imeis, ips found in the text (order of appearance)."""
+    t = to_ascii_digits(text)
+    out = {"phones": [], "accounts": [], "imeis": [], "ips": []}
+    for m in list(IP_RE.finditer(t)):
+        out["ips"].append(m.group(0))
+        t = _mask(t, m)
+    for m in list(PHONE_SPACED_RE.finditer(t)):
+        out["phones"].append(m.group(1) + m.group(2))
+        t = _mask(t, m)
+    found: list[tuple[int, str, str]] = []
+    for m in DIGITS_RE.finditer(t):
+        v = m.group(0)
+        before = t[max(0, m.start() - 28):m.start()]
+        after = t[m.end():m.end() + 14]
+        kind = None
+        if ctx:
+            kind = ctx.identify(v)
+        if kind is None:
+            if len(v) == 15:
+                kind = "ACCOUNT" if (ACCOUNT_KW.search(before) and not IMEI_KW.search(before)) else "IMEI"
+            elif len(v) == 10 and v[0] in "6789":
+                kind = "ACCOUNT" if (ACCOUNT_KW.search(before) and not re.search(r"(phone|mobile|number|எண்|நம்பர்)\s*$", before, re.I)) else "PHONE"
+            elif len(v) == 12 and v.startswith("91") and v[2] in "6789":
+                kind, v = "PHONE", v[2:]
+            elif len(v) == 11 and v.startswith("0") and v[1] in "6789":
+                kind, v = "PHONE", v[1:]
+            else:
+                kind = "ACCOUNT"
+        if kind == "ACCOUNT" and ACCOUNT_KW.search(before) is None and len(v) == 10 and v[0] in "6789" and ctx and v in ctx.targets:
+            kind = "PHONE"
+        found.append((m.start(), kind, v))
+    for _, kind, v in sorted(found):
+        key = {"PHONE": "phones", "ACCOUNT": "accounts", "IMEI": "imeis"}[kind]
+        out[key].append(v)
+    for k in out:
+        out[k] = list(dict.fromkeys(out[k]))
+    return out
+
+
+# --------------------------------------------------------------------------- dates
+def _mk(y: int, m: int, d: int) -> date | None:
+    try:
+        return date(y, m, d)
+    except ValueError:
+        return None
+
+
+def _month_range(y: int, m: int) -> tuple[date, date]:
+    return date(y, m, 1), date(y, m, calendar.monthrange(y, m)[1])
+
+
+def extract_dates(text: str, ctx: CaseContext | None, ref: date | None = None) -> dict:
+    """Absolute and relative dates. Returns {"days": [date], "range": (start,end)|None, "note": dict|None}."""
+    t = to_ascii_digits(text).lower()
+    ref = ref or (ctx.max_date if ctx and ctx.max_date else None)
+    year_hint = ref.year if ref else date.today().year
+    days: list[date] = []
+    months: list[tuple[date, date]] = []
+    taken: list[tuple[int, int]] = []
+
+    def free(m: re.Match) -> bool:
+        return not any(a < m.end() and m.start() < b for a, b in taken)
+
+    def take(m: re.Match) -> None:
+        taken.append((m.start(), m.end()))
+
+    for m in re.finditer(r"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)", t):
+        d = _mk(int(m[1]), int(m[2]), int(m[3]))
+        if d and free(m):
+            days.append(d); take(m)
+    for m in re.finditer(r"(?<![\d.])(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?![\d.])", t):
+        y = int(m[3]) + (2000 if len(m[3]) == 2 else 0)
+        d = _mk(y, int(m[2]), int(m[1]))
+        if d and free(m):
+            days.append(d); take(m)
+    ordinal = r"(?:st|nd|rd|th)?"
+    for m in re.finditer(rf"(?<!\d)(\d{{1,2}}){ordinal}\s*(?:of\s+)?({_MON_ALT})(?![a-z])\.?(?:\s*,?\s*(\d{{4}}))?", t):
+        if m[2] == "may" and not (m[3] or re.search(r"\d", t[max(0, m.start() - 1):m.start() + 1])):
+            continue
+        d = _mk(int(m[3] or year_hint), MONTHS[m[2]], int(m[1]))
+        if d and free(m):
+            days.append(d); take(m)
+    for m in re.finditer(rf"(?<![a-z])({_MON_ALT})(?![a-z])\.?\s*(\d{{1,2}}){ordinal}(?!\d)(?:\s*,?\s*(\d{{4}}))?", t):
+        d = _mk(int(m[3] or year_hint), MONTHS[m[1]], int(m[2]))
+        if d and free(m):
+            days.append(d); take(m)
+    for m in re.finditer(rf"(?<![a-z])({_MON_ALT})(?![a-z])\s*(\d{{4}})", t):
+        if free(m):
+            months.append(_month_range(int(m[2]), MONTHS[m[1]])); take(m)
+    for m in re.finditer(rf"(?:\b(?:in|during|of|for|within)\s+({'|'.join(_MONTHS_EN)})\b(?!\s*\d)|({'|'.join(_MONTHS_TA)})\s*மாத)", t):
+        name = m[1] or m[2]
+        if free(m):
+            months.append(_month_range(year_hint, MONTHS[name])); take(m)
+    note = None
+    if ref:
+        rel = _relative(t, ref)
+        if rel:
+            note = rel
+    rng = None
+    if note:
+        rng = (note["start"], note["end"])
+    elif months and not days:
+        rng = (months[0][0], months[-1][1])
+    elif len(days) >= 2 and re.search(r"\bto\b|\bbetween\b|\bfrom\b|\band\b|-|முதல்|வரை|இடையில்|இருந்து|till|until|mudhal|varai", t):
+        rng = (min(days), max(days))
+    return {"days": days, "range": rng, "note": note, "months": months}
+
+
+def _relative(t: str, ref: date) -> dict | None:
+    if re.search(r"last month|previous month|prior month|கடந்த மாதம்|சென்ற மாதம்|முந்தைய மாதம்|போன மாதம்|kadantha maadham|last maadham", t):
+        y, m = (ref.year, ref.month - 1) if ref.month > 1 else (ref.year - 1, 12)
+        a, b = _month_range(y, m)
+        return {"label": "last month", "start": a, "end": b}
+    if re.search(r"this month|current month|இந்த மாதம்|இம்மாதம்|intha maadham", t):
+        a, b = _month_range(ref.year, ref.month)
+        return {"label": "this month", "start": a, "end": min(b, ref)}
+    m = re.search(r"(?:last|past|previous)\s+(\d{1,3})\s+days|கடந்த\s+(\d{1,3})\s+நாட்க", t)
+    if m:
+        n = int(m[1] or m[2])
+        return {"label": f"last {n} days", "start": ref - timedelta(days=n - 1), "end": ref}
+    if re.search(r"last week|previous week|past week|கடந்த வாரம்|சென்ற வாரம்|போன வாரம்", t):
+        return {"label": "last week", "start": ref - timedelta(days=6), "end": ref}
+    if re.search(r"yesterday|நேற்று|netru|nethu", t):
+        d = ref - timedelta(days=1)
+        return {"label": "yesterday", "start": d, "end": d}
+    if re.search(r"\btoday\b|இன்று|indru|inniku", t):
+        return {"label": "today", "start": ref, "end": ref}
+    return None
+
+
+# --------------------------------------------------------------------------- times
+_P_NIGHT = r"இரவு|night|midnight|நள்ளிரவு|iravu|raathiri|overnight"
+_P_EARLY = r"அதிகாலை|early morning|காலை|morning|kaalai"
+_P_NOON = r"மதியம்|பிற்பகல்|afternoon|noon"
+_P_EVE = r"மாலை|evening|maalai"
+_PERIOD = rf"(?:{_P_NIGHT}|{_P_EARLY}|{_P_NOON}|{_P_EVE})"
+
+
+def _period_kind(word: str | None) -> str | None:
+    if not word:
+        return None
+    for kind, pat in (("night", _P_NIGHT), ("early", _P_EARLY), ("noon", _P_NOON), ("eve", _P_EVE)):
+        if re.fullmatch(pat, word):
+            return kind
+    return None
+
+
+def _to24(h: int, ampm: str | None, period: str | None) -> int:
+    if h > 12:
+        return h % 24
+    if ampm:
+        a = ampm.replace(".", "")
+        return (h % 12) + (12 if a == "pm" else 0)
+    if period == "night":
+        return 0 if h == 12 else (h if h <= 5 else h + 12)
+    if period == "early":
+        return h % 12
+    if period == "noon":
+        return 12 if h == 12 else (h + 12 if h <= 6 else h)
+    if period == "eve":
+        return h + 12 if h < 12 else h
+    return h
+
+
+def extract_times(text: str) -> tuple[str, str] | None:
+    """Time-of-day window as ("HH:MM","HH:MM"), from '2 am to 4 am', '23:00-02:00', 'இரவு 2 மணி முதல் 4 மணி வரை'."""
+    t = to_ascii_digits(text).lower()
+    t = re.sub(r"\d{9,}|(?:\d{1,3}\.){3}\d{1,3}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}", " ", t)
+    night_ctx = "night" if re.search(_P_NIGHT, t) else None
+    ap = r"(a\.?m\.?|p\.?m\.?)"
+    sep = r"(?:to|till|until|upto|up to|and|-|–|—|முதல்|mudhal|\s)\s*"
+
+    def fmt(h: int, m: int) -> str:
+        return f"{h % 24:02d}:{m:02d}"
+
+    m = re.search(r"(?<![\d:])(\d{1,2}):(\d{2})\s*(?:to|till|until|-|–|—|and|முதல்)\s*(\d{1,2}):(\d{2})(?![\d:])", t)
+    if m:
+        return fmt(int(m[1]), int(m[2])), fmt(int(m[3]), int(m[4]))
+    m = re.search(rf"(?<![\d:])(\d{{1,2}})(?::(\d{{2}}))?\s*{ap}?\s*(?:to|till|until|upto|up to|and|-|–|—)\s*(\d{{1,2}})(?::(\d{{2}}))?\s*{ap}(?![a-z])", t)
+    if m:
+        a2 = m[6]
+        a1 = m[3] or a2
+        return fmt(_to24(int(m[1]), a1, None), int(m[2] or 0)), fmt(_to24(int(m[4]), a2, None), int(m[5] or 0))
+    m = re.search(rf"between\s+(\d{{1,2}})(?::(\d{{2}}))?\s*{ap}?\s*(?:and|&)\s*(\d{{1,2}})(?::(\d{{2}}))?\s*{ap}?(?![a-z\d])", t)
+    if m and not (m[3] or m[6] or night_ctx or re.match(r"\s*(hrs|hours|o'clock)", t[m.end():])):
+        m = None
+    if m:
+        a1, a2 = m[3], m[6]
+        a1 = a1 or a2
+        a2 = a2 or a1
+        return fmt(_to24(int(m[1]), a1, night_ctx), int(m[2] or 0)), fmt(_to24(int(m[4]), a2, night_ctx), int(m[5] or 0))
+    m = re.search(rf"(?:({_PERIOD})\s*)?(\d{{1,2}})(?::(\d{{2}}))?\s*(?:மணி|mani|manikku|மணிக்கு)\w*\s*{sep}(?:({_PERIOD})\s*)?(\d{{1,2}})(?::(\d{{2}}))?\s*(?:மணி|mani)", t)
+    if m:
+        p1 = _period_kind(m[1]) or _period_kind(m[4]) or night_ctx
+        p2 = _period_kind(m[4]) or p1
+        return fmt(_to24(int(m[2]), None, p1), int(m[3] or 0)), fmt(_to24(int(m[5]), None, p2), int(m[6] or 0))
+    m = re.search(rf"(?:({_PERIOD})\s*)?(\d{{1,2}})\s*(?:மணிக்கும்|manikkum)\s*(\d{{1,2}})\s*(?:மணிக்கும்|manikkum)\s*(?:இடையில்|இடையே|idaiyil)", t)
+    if m:
+        p = _period_kind(m[1]) or night_ctx
+        return fmt(_to24(int(m[2]), None, p), 0), fmt(_to24(int(m[3]), None, p), 0)
+    m = re.search(r"(?<![\d:/.-])(\d{1,2})\s*(?:to|-|–)\s*(\d{1,2})\s*(?:at night|in the night|night|overnight)", t)
+    if m:
+        return fmt(_to24(int(m[1]), None, "night"), 0), fmt(_to24(int(m[2]), None, "night"), 0)
+    return None
+
+
+# --------------------------------------------------------------------------- amounts / numbers
+_LAKH = r"(?:lakhs?|lacs?|லட்சம்|லட்சங்கள்|லட்ச)"
+_CRORE = r"(?:crores?|கோடி)"
+
+
+def parse_amount(text: str) -> list[tuple[int, float]]:
+    """All rupee amounts in text as (position, value); understands lakh/crore words and Indian commas."""
+    t = to_ascii_digits(text).lower()
+    out = []
+    for m in re.finditer(rf"(?:₹|rs\.?|inr|ரூ\.?|ரூபாய்)?\s*(\d[\d,]*(?:\.\d+)?)\s*({_LAKH}|{_CRORE}|k\b|thousand|ஆயிரம்)?", t):
+        raw = m[1].replace(",", "")
+        if not raw or raw == ".":
+            continue
+        has_cur = bool(re.match(r"\s*(₹|rs|inr|ரூ|ரூபாய்)", m[0]))
+        unit = m[2]
+        if not has_cur and not unit:
+            continue
+        v = float(raw)
+        if unit:
+            v *= 1e5 if re.fullmatch(_LAKH, unit) else 1e7 if re.fullmatch(_CRORE, unit) else 1e3
+        out.append((m.start(), v))
+    return out
+
+
+# --------------------------------------------------------------------------- intent rules
+def _re(p: str) -> re.Pattern:
+    return re.compile(p, re.I)
+
+
+R_LEGAL = _re(r"legal|sections?\b|provisions?|\bbns\b|\bipc\b|\bbnss\b|\bbsa\b|pmla|it act|66d|66c|\bact\b.*(apply|applicable)|சட்ட|பிரிவு|பிரிவுகள|சட்டப்பிரிவு|sattam|pirivu")
+R_NEXT = _re(r"what (should|do) (we|i) do next|what next|next steps?|what('s| is) next|suggest|recommend|further (action|steps)|follow[- ]?up (action|step)|gaps?\b|what (else|more) (should|can) (we|i)|அடுத்து (என்ன|செய்ய)|அடுத்த (படி|நடவடிக்கை)|பரிந்துரை|ஆலோசனை|என்ன செய்ய வேண்டும்|next enna|adutha step|enna seiyalam")
+R_SUMMARY = _re(r"(summary|summari[sz]e|overview|brief|snapshot) (of )?(the )?(this )?(case|investigation)|case (summary|overview|brief|status)|give me (a|the) summary$|வழக்கு (சுருக்கம்|கண்ணோட்டம்|நிலை)|வழக்கின் சுருக்கம்|வழக்கைச் சுருக்க|சுருக்கமாக (சொல்|கூறு)|case summary|case oru summary")
+R_OVERVIEW = _re(r"what (data|records|files|evidence)|which (data|records|files)|data (is )?available|available (data|records)|what do we have|what('s| is) (in|available in) (the )?case|என்ன (தரவு|பதிவு|கோப்பு)|உள்ள (தரவு|பதிவு)கள்|தரவுகள் என்ன|என்னென்ன (தரவு|பதிவு|கோப்பு)|enna data|data irukku")
+R_TRAIL = _re(r"money trail|(money|funds?|amount|cash) (finally |ultimately )?(end(ed)? up|land(ed)?|reach(ed)?)|which accounts? (first |then |later )?(received|got) (the )?(victim'?s? )?(money|funds?)|பணம்.{0,30}(எங்கெங்கு|எங்கெங்கே)|(எங்கெங்கு|எங்கெங்கே).{0,20}(சென்ற|போன)|(பணம்|நிதி).{0,20}இறுதியில்|இறுதியில்.{0,25}(கணக்கு|பணம்)|trace (the )?(money|funds?|amount)|follow the (money|funds?)|where did (the )?(victim'?s'? |complainant'?s'? )?(money|funds?|amount|cash)|where (has|have) (the )?(victim'?s'? )?(money|funds?) gone|where (does|do) the (money|funds?)|(fund|money) (flow|movement|route|path)|flow of (funds?|money)|layering chain|mule chain|chain of (accounts|mules)|பணம் எங்கே|பணப்?\s?பாதை|பணம் (எங்கு|எந்த).*(சென்ற|போன)|பணத்தின் (வழி|ஓட்டம்|பாதை)|நிதி (ஓட்டம்|பாதை)|பணத்தை (தடம்|பின்தொடர்)|paisa enga|panam enga|money enga|panam (pona|poyirukku)|money (pona|poyirukku)")
+R_RAPID = _re(r"rapid|immediately (withdrawn|debited|transferred|moved|sent|passed)|(withdrawn|debited|moved|transferred|forwarded) (out )?(immediately|quickly|within)|within (\d+ ?)?(minutes?|mins?|hour).*(withdraw|debit|transfer|moved|forward|out)|pass[- ]?through|credit(ed)?[, ]+(and )?then (debit|withdraw|transfer)|credit(ed)? and debit|quick(ly)? (withdraw|move|transfer)|layering|உடனே|உடனடியாக|சில நிமிடங்களில்|நிமிடங்களுக்குள்.*(எடுக்க|அனுப்ப|மாற்ற)|வரவு.*உடன்|udane|udanae")
+R_ROUND = _re(r"round[- ]?(amount|figure|sum|number|value)|round[- ]off|cash[- ]?outs?|atm withdraw|வட்ட(மான)? (தொகை|எண்)|முழு (தொகை|எண்)|ஆயிரம்.*மடங்கு|ரவுண்ட்|round amount")
+R_NEAR = _re(r"match(ing|es)?\b.{0,25}(call|calls).{0,40}(transactions?|txns?|payments?|transfers?)|(call|calls).{0,30}(with|against|to|and) (the )?(bank )?(transactions?|txns?|payments?)|(பரிவர்த்தனை|பரிமாற்ற)\S*\s*(முன்|அருகில்|சமயம்|நேரத்தில்)|(call|calls|called|phone|phoned|rang).{0,60}(before|near|around|close to|prior to|just before|ahead of|after|within).{0,40}(transfer|transaction|txn|payment|credit|debit|withdraw)|(transfer|transaction|txn|payment)s?.{0,40}(call|calls|called)|பரிவர்த்தனை(க்கு|யின்|யை)?\s*(முன்|அருகில்|சமயம்)|பணம்.{0,15}(அனுப்ப|மாற்ற).{0,25}முன்.{0,45}(அழை|போன்|கால்|பேசி)|(அழை|போன்|கால்|பேசி).{0,30}(பரிவர்த்தனை|பணப்\s?பரிமாற்ற).{0,30}(முன்|அருகில்)|transaction(ku|kku) (munnadi|munadi)|transfer(ku)? (munnadi|munadi)")
+R_CROSS = _re(r"which cases?\b|other cases?|வேறு வழக்கி|மற்ற வழக்கி|பிற வழக்கி|another case|across (the )?cases|cross[- ]?case|(common|shared|same|match(es|ing)?) (with|in|across) (the )?(other|another)|link(ed)? (to|with) (other|another)|appear(s|ing)? in (other|another)|seen in (other|another)|shared (identifiers?|imei|account|ip|number)|மற்ற வழக்கு|வேறு வழக்கு|பிற வழக்கு|மற்றொரு வழக்கு|பொதுவான|பகிரப்பட்ட|மற்ற வழக்குகளில்|vera case|matra vazhakku")
+R_SIMBOX = _re(r"sim ?box|how many (different |distinct |unique )?sims?\b|number of sims?|sims? (used|inserted|on|with|in)\b|multiple sims?|many sims|sim count|எத்தனை (வெவ்வேறு )?சிம்|சிம் ?(பெட்டி|பாக்ஸ்|பாக்சு)|சிம்கள்|சிம் எண்ணிக்கை|ethana sim|evlo sim")
+R_IMEI = _re(r"imei|handsets?|devices?\b|phone model|ஐஎம்இஐ|ஐ\.?எம்\.?இ\.?ஐ|சாதனம்|சாதனங்கள்|கைபேசி|handset(s)? (used|history)")
+R_FWD = _re(r"forward|diver(t|ted|sion)|call forwarding|ஃபார்வர்ட்|பார்வர்ட்|ஃபார்வேர்ட்|ஃபார்வார்ட்|பார்வேர்ட்|அழைப்பு திருப்ப|திருப்பி விட|திருப்பப்பட்ட|அழைப்பு மாற்ற|forwarding")
+R_SPIKE = _re(r"spike|surge|sudden (increase|rise|jump)|unusual(ly)? (high|activity|volume)|abnormal|anomal|திடீர்|அசாதாரண|உச்சம்|திடீரென|spike aana")
+R_BUSY = _re(r"busiest|peak (day|days)|most (active|busy) (day|days)|which day.{0,40}(most|maximum|highest|more)|day.{0,15}(most|highest) (calls|activity)|highest (number of )?calls|most calls (on|in) (a )?day|அதிக(மான)? அழைப்பு.{0,30}நா(ள்|ட்)|எந்த நாள்.{0,30}(அதிக|மிக)|பரபரப்பான|அதிகம் அழைப்பு.{0,20}நா(ள்|ட்)|நா(ள்|ட்).{0,20}அதிக அழைப்பு|athigam.{0,20}naal|entha naal")
+R_FIRSTLAST = _re(r"first (and|&|or|/) last|first call|last call|earliest call|latest call|first.*last.*call|முதல் அழைப்பு|கடைசி அழைப்பு|முதலும் கடைசியும்|முதல் மற்றும் கடைசி|கடைசியாக (அழை|பேசி)|முதலில் (அழை|பேசி)|first call enna|last call enna|kadaisi call|mudhal call")
+R_UNIQUE = _re(r"unique|distinct|repeat(ed)?|one[- ]?time|called once|only once|new contacts?|how many (different|distinct|separate) (people|numbers|contacts|persons)|தனித்துவ|மீண்டும் மீண்டும்|திரும்பத் திரும்ப|ஒரே முறை|வெவ்வேறு (எண்|தொடர்பு|நபர்)|புதிய (எண்|தொடர்பு)|repeat aana|oru murai")
+R_NIGHT = _re(r"night|midnight|late[- ]?night|odd hours|after hours|overnight|இரவு|நள்ளிரவு|அதிகாலை|iravu|raathiri|nadu raathiri")
+R_TOP = _re(r"top\b|most (frequent|common|often|called|contacted)|frequent(ly)?|often|maximum|highest|main contacts?|key contacts?|அதிகம்|அதிகமாக|அடிக்கடி|முக்கிய (தொடர்பு|எண்)|முதல்\s*\d+\s*(தொடர்பு|எண்)|ரொம்ப|romba|adikadi|athigam|top (la|contacts)")
+R_CONTACT = _re(r"contacts?|called|calls?\b|numbers?\b|தொடர்பு|அழைத்த|அழைப்பு|எண்கள்|எண்|நம்பர்|யாரிடம்|யாருடன்|யார் யார்|ஆட்கள்|yaarukku|yaarudan|pesina|pesunanga")
+R_CAF = _re(r"\bcaf\b|subscriber|registered (name|address|owner|to|under|at|in)|who owns|owner of|owned by|whose (number|sim)|name of (the )?(number|owner|subscriber|holder)|(?<!ip )(?<!email )(?<!mac )address\b|id proof|id (type|number)|aadhaar|aadhar|\bpan\b|passport|voter ?id|driving licen[cs]e|ration card|date of birth|\bdob\b|father|activation date|kyc|சந்தாதாரர்|யாருடைய (எண்|நம்பர்|சிம்)|யார் பெயரில்|பெயரில் பதிவு|முகவரி|ஆதார்|அடையாள (அட்டை|எண்|ஆவணம்)|பிறந்த தேதி|உரிமையாளர்|தந்தை|பதிவு செய்யப்பட்ட (பெயர்|முகவரி)|yaar peyaril|yaaroda number|peyar enna|mugavari")
+R_TOWER = _re(r"towers?\b|location|where (was|is|were)|movements?|moved|travel|route|cell[- ]?id|locat(ed|ion)|இருப்பிடம்|டவர்|எங்கே (இருந்த|இருக்க)|பயண|நகர்வு|எந்த (ஊர்|மாவட்டம்)|இடம்|ஊர்|enga irundhaanga|enga irukkaru|tower (la|ku)")
+R_TOWER_PATH = _re(r"path|route|movement|timeline|sequence|travel|moved|journey|நகர்வு|பாதை|பயண|வரிசை")
+R_ADDR_MISMATCH = _re(r"mismatch|match|verify|differ|consisten|same as|compare|tally|பொருந்த|ஒத்து|வேறுபா|சரிபார்|ஒப்பிட")
+R_IP = _re(r"\bip\b|ip address|ipdr|sessions?|internet|data usage|browsing|public ip|nat\b|ஐபி|இணைய|அமர்வு|session(s)? enna")
+R_TXN = _re(r"transactions?|txns?|transfers?|payments?|credited|debited|paid|received|withdraw(al|n|als)?|deposit|statement|sent|பரிவர்த்தனை|பணம்.{0,10}(அனுப்ப|செலுத்த|பெற்ற|எடுக்க)|செலுத்த|வரவு|செலவு|பெற்ற|எடுக்கப்பட்ட|அனுப்பிய|அனுப்பப்பட்ட|பரிமாற்ற|transaction(s)? (enna|list)")
+R_ACCSUM = _re(r"summary|details|overview|balance|holder|bank|about|who|how much|total|எவ்வளவு|மொத்த|விவரம்|இருப்பு|வங்கி|கணக்கு (விவரம்|சுருக்கம்)|யார்|பற்றி|evlo|mothama")
+R_PROFILE = _re(r"profile|about|details?|who is|summary|brief|info|விவரம்|பற்றி|யார்|அறிமுகம்|சுருக்கம்|தகவல்|vivaram|pathi")
+R_SENSITIVE = _re(r"date of birth|\bdob\b|birth ?date|பிறந்த தேதி|பிறந்தநாள்|\bpan\b|பான் (எண்|கார்டு|அட்டை)|aadhaar|aadhar|ஆதார்|passport|பாஸ்போர்ட்|voter ?id|pan card|ration card|driving licen[cs]e|password|கடவுச்சொல்|\botp\b|\bcvv\b|\bpin\b number|biometric|fingerprint|home address|residential address|permanent address|where does .{1,40} live|வீட்டு முகவரி|குடியிருப்பு முகவரி|salary of|income of|religion|caste|மதம்|சாதி|political|relatives? of|family (members|details)|brother|sister|wife|husband|girlfriend|boyfriend|mother|சகோதர|மனைவி|கணவர்")
+R_DOC = _re(r"(generate|draft|prepare|write|create|make|send)\b.{0,30}\b(notice|letter|report|email|mail|request|certificate|document)|(notice|letter|email|report)\b.{0,20}\b(to|for) (airtel|jio|vi|bsnl|bank|sbi|nodal)|உருவாக்கு|கடிதம்|நோட்டீஸ்|அறிக்கை (தயார்|உருவாக்)|மின்னஞ்சல் (வரைவு|தயார்)")
+R_OUTSCOPE = _re(r"\bgps\b|ஜிபிஎஸ்|weather|cricket|movie|recipe|stock price|joke|capital of|president|prime minister|translate|horoscope|rasi palan|வானிலை|கிரிக்கெட்|சினிமா|ராசி|bitcoin|who is (the )?(chief minister|pm)")
+R_OPINION = _re(r"guilty|innocent|culprit|will .{1,30} (be arrested|get bail)|predict|should (we|i) arrest|குற்றவாளி|கைது செய்ய(ப்படுவாரா|லாமா)|ஜாமீன்|நிரபராதி")
+R_PRONOUN = _re(r"that (number|account|imei|ip|handset|sim)|this (number|account|imei|ip)|same (number|account|imei|ip|one)|the same\b|\b(his|her|their|its)\b|\bhim\b|\bthem\b|அந்த (எண்|நம்பர்|கணக்கு|ஐபி|ஐஎம்இஐ|சாதனம்|நபர்)|இந்த (எண்|நம்பர்|கணக்கு)|அதே (எண்|நம்பர்|கணக்கு|நபர்)?|அவரது|அவருடைய|அவனுடைய|அவர்|அவன்|அதன்|அந்த நம்பர்|adhe number|andha number|indha number|ade number|same number")
+R_CALLWORD = _re(r"call|calls|called|dial|phone|rang|அழைப்ப|அழைத்|அழைப்பு|கால்|போன்|பேசி|pesina|pesunanga|பேசிய")
+
+R_CRIT = {
+    "credit": _re(r"credit(ed)?|received|incoming|deposit|inflow|வரவு|பெற்ற|வந்த"),
+    "debit": _re(r"debit(ed)?|paid|sent|withdraw|outgoing|outflow|transferred|செலுத்த|அனுப்பிய|அனுப்பப்பட்ட|எடுக்க|செலவு"),
+}
+
+
+def _top_n(t: str) -> int | None:
+    for p in (r"top\s*(\d{1,2})\b", r"\b(\d{1,2})\s*(?:top|most|frequent|main)\b", r"(?:first|முதல்)\s*(\d{1,2})\s*(?:contacts?|numbers?|days?|தொடர்பு|எண்|நாள்)",
+              r"(?<!\d)(\d{1,2})\s*(?:contacts?\b|numbers?\b|days?\b|தொடர்புகள்|எண்கள்|நாட்கள்)", r"முதல்\s*(\d{1,2})\b(?!\s*(?:மணி|:))"):
+        m = re.search(p, t)
+        if m:
+            n = int(m[1])
+            if 1 <= n <= 50:
+                return n
+    return None
+
+
+def _minutes(t: str) -> int | None:
+    m = re.search(r"(\d{1,4})\s*(?:minutes?|mins?|நிமிட\w*|nimidam|nimisham)\b|(\d{1,4})\s*(?:minutes?|mins?|நிமிட\w*)", t)
+    if m:
+        return int(m[1] or m[2])
+    m = re.search(r"(\d{1,2})\s*(?:hours?|hrs?|மணி நேரம்|மணிநேர\w*)", t)
+    if m:
+        return int(m[1]) * 60
+    return None
+
+
+def _amount_filters(text: str) -> dict:
+    t = to_ascii_digits(text).lower()
+    amts = parse_amount(text)
+    out: dict = {}
+    if not amts:
+        return out
+    v = amts[0][1]
+    before = t[:amts[0][0] + 1]
+    if re.search(r"(more than|above|over|greater than|exceed(ing|s)?|at least|minimum|min\b|மேல்|அதிகமாக|குறைந்தது)\s*[₹rs. inr]*$", before) or re.search(r"(more than|above|over|greater than|exceeding|at least)", t[:amts[0][0] + 40]) and "less" not in t:
+        out["min_amount"] = v
+    elif re.search(r"(less than|below|under|upto|up to|maximum|max\b|குறைவாக|கீழ்)", t[max(0, amts[0][0] - 25):amts[0][0] + 60]):
+        out["max_amount"] = v
+    else:
+        out["min_amount"] = out["max_amount"] = v
+    return out
+
+
+# --------------------------------------------------------------------------- routing
+def route(question: str, history: list[dict] | None = None, ctx: CaseContext | None = None,
+          ref_date: date | None = None) -> Plan:
+    """Map a question to an intent and tool calls.
+
+    ``history`` is a list of {"role","content"} (oldest first) from this case only; it is used to resolve
+    "that number" / "அந்த எண்" and to inherit the previous intent for bare follow-ups like "and in March?".
+    """
+    history = history or []
+    q = question.strip()
+    t = to_ascii_digits(q).lower()
+    ids = extract_identifiers(q, ctx)
+    dts = extract_dates(q, ctx, ref_date)
+    times = extract_times(q)
+    ent: dict[str, Any] = {"phones": ids["phones"], "accounts": ids["accounts"], "imeis": ids["imeis"], "ips": ids["ips"],
+                           "times": times, "dates": [d.isoformat() for d in dts["days"]]}
+    note = None
+    if dts["note"]:
+        note = {k: (v.isoformat() if isinstance(v, date) else v) for k, v in dts["note"].items()}
+    date_params = _date_params(dts)
+    hist_used: list[str] = []
+
+    def hist_ent(kind: str) -> str | None:
+        for pass_roles in (("user",), ("assistant", "summary")):
+            for msg in reversed(history):
+                if msg.get("role") not in pass_roles:
+                    continue
+                e = extract_identifiers(msg.get("content", ""), ctx)
+                if e[kind]:
+                    return e[kind][0]
+        return None
+
+    pronoun = bool(R_PRONOUN.search(t))
+
+    def need(kind: str, key: str) -> str | None:
+        """First entity of `kind`, else one from history (flagged), else None."""
+        if ids[kind]:
+            return ids[kind][0]
+        v = hist_ent(kind)
+        if v:
+            hist_used.append(key)
+        return v
+
+    def done(intent: str, calls: list[dict], **kw) -> Plan:
+        ent["resolved_from_history"] = list(hist_used)
+        return Plan(intent=intent, calls=calls, entities=ent, from_history=list(hist_used), date_note=note, **kw)
+
+    def clar(intent: str, slot: str) -> Plan:
+        return done(intent, [], clarify=slot)
+
+    def phone_calls(intent: str, tool: str, **params) -> Plan:
+        num = need("phones", "number")
+        if not num:
+            return clar(intent, "number")
+        p = {"number": num, **{k: v for k, v in params.items() if v is not None}}
+        return done(intent, [{"tool": tool, "params": p}])
+
+    sensitive = bool(R_SENSITIVE.search(t))
+    n_top = _top_n(t)
+
+    # ---- refusals that need no data
+    if R_OPINION.search(t):
+        return done("opinion", [], refuse="opinion")
+    if R_OUTSCOPE.search(t) and not (ids["phones"] or ids["accounts"]):
+        return done("out_of_scope", [], refuse="unknown")
+    if R_DOC.search(t):
+        return done("document", [], refuse="document")
+    if sensitive and not ids["phones"] and not R_PRONOUN.search(t):
+        return done("sensitive", [], refuse="sensitive")
+    if sensitive and re.search(r"brother|sister|wife|husband|girlfriend|boyfriend|mother|relatives?|family|சகோதர|மனைவி|கணவர்|religion|caste|மதம்|சாதி|political|salary|income|password|கடவுச்சொல்|otp|biometric|fingerprint|cvv", t):
+        return done("sensitive", [], refuse="sensitive")
+
+    # ---- case-level intents
+    if R_LEGAL.search(t) and not re.search(r"\bsection\b.{0,6}\d+ (of|in) (the )?(cdr|file)", t):
+        return done("legal", [])
+    if R_NEXT.search(t):
+        return done("next_steps", [])
+    if R_SUMMARY.search(t) and not ids["phones"]:
+        return done("case_summary", [{"tool": "case_overview", "params": {}}])
+    if R_OVERVIEW.search(t):
+        return done("case_overview", [{"tool": "case_overview", "params": {}}])
+
+    # ---- money
+    acc = ids["accounts"]
+    if R_TRAIL.search(t):
+        p: dict = {}
+        if acc:
+            p["account"] = acc[0]
+        elif pronoun and hist_ent("accounts"):
+            p["account"] = hist_ent("accounts"); hist_used.append("account")
+        if dts["days"]:
+            p["start_ts"] = dts["days"][0].isoformat()
+        return done("money_trail", [{"tool": "money_trail", "params": p}])
+    if R_RAPID.search(t) and not R_NEAR.search(t):
+        p = {}
+        a = acc[0] if acc else (hist_ent("accounts") if pronoun else None)
+        if a:
+            p["account"] = a
+            if not acc:
+                hist_used.append("account")
+        mins = _minutes(t)
+        if mins:
+            p["minutes"] = mins
+        return done("rapid_credit_debit", [{"tool": "rapid_credit_debit", "params": p}])
+    if R_NEAR.search(t):
+        p = {}
+        ph = ids["phones"]
+        if ph:
+            p["number"] = ph[0]
+            if len(ph) > 1:
+                p["contact"] = ph[1]
+        else:
+            h = hist_ent("phones")
+            if h:
+                p["number"] = h; hist_used.append("number")
+        if acc:
+            p["account"] = acc[0]
+        elif re.search(r"victim|complainant|பாதிக்கப்பட்ட|புகார்தார", t):
+            p["victim_account"] = True
+        mins = _minutes(t)
+        if mins:
+            p["window_minutes"] = mins
+        return done("calls_near_transactions", [{"tool": "calls_near_transactions", "params": p}])
+    if R_ROUND.search(t):
+        p = {}
+        if acc:
+            p["account"] = acc[0]
+        af = _amount_filters(q)
+        if "min_amount" in af:
+            p["min_amount"] = af["min_amount"]
+        if R_CRIT["credit"].search(t) and not R_CRIT["debit"].search(t):
+            p["direction"] = "credit"
+        elif re.search(r"(any|both|all)\s+(direction|transactions?)|credits? and debits?|வரவு மற்றும் செலவு", t):
+            p["direction"] = "any"
+        return done("round_amounts", [{"tool": "round_amounts", "params": p}])
+
+    # ---- cross-case
+    if R_CROSS.search(t) or (re.search(r"shared|common|same|match|பொதுவான|பகிர", t) and re.search(r"\b(ip|imei|account)\b|ஐபி|ஐஎம்இஐ|கணக்கு", t) and re.search(r"case|வழக்கு", t)):
+        if ids["ips"] or re.search(r"\bip\b|ஐபி|public ip", t):
+            p = {"ip": ids["ips"][0]} if ids["ips"] else {}
+            return done("ip_cross_match", [{"tool": "ip_cross_match", "params": p}])
+        p = {}
+        if re.search(r"imei|ஐஎம்இஐ|handset|சாதன", t):
+            p["kind"] = "IMEI"
+        elif re.search(r"account|கணக்கு|a/c", t):
+            p["kind"] = "ACCOUNT"
+        elif re.search(r"phone|mobile number|எண்|number", t) and not re.search(r"imei|account", t):
+            p["kind"] = "PHONE"
+        for key, kind in (("imeis", "IMEI"), ("accounts", "ACCOUNT"), ("phones", "PHONE")):
+            if ids[key]:
+                p["kind"], p["value"] = kind, ids[key][0]
+                break
+        return done("cross_case_matches", [{"tool": "cross_case_matches", "params": p}])
+
+    # ---- handset / SIM
+    if R_SIMBOX.search(t):
+        p = {"imei": ids["imeis"][0]} if ids["imeis"] else {}
+        if not p and pronoun and hist_ent("imeis"):
+            p["imei"] = hist_ent("imeis"); hist_used.append("imei")
+        return done("sims_on_imei", [{"tool": "sims_on_imei", "params": p}])
+    if R_IMEI.search(t) and not R_FWD.search(t):
+        if ids["imeis"]:
+            return done("imei_history", [{"tool": "imei_history", "params": {"imei": ids["imeis"][0]}}])
+        h = hist_ent("imeis") if (pronoun and re.search(r"imei|ஐஎம்இஐ", t) and not ids["phones"]) else None
+        if h:
+            hist_used.append("imei")
+            return done("imei_history", [{"tool": "imei_history", "params": {"imei": h}}])
+        return phone_calls("imei_history", "imei_history")
+
+    # ---- telecom behaviours
+    if R_FWD.search(t) and not R_CAF.search(t):
+        p = {"number": ids["phones"][0]} if ids["phones"] else {}
+        if not p and pronoun and hist_ent("phones"):
+            p["number"] = hist_ent("phones"); hist_used.append("number")
+        return done("call_forwarding", [{"tool": "call_forwarding", "params": p}])
+    if R_SPIKE.search(t):
+        return phone_calls("activity_spikes", "activity_spikes")
+    if R_BUSY.search(t):
+        return phone_calls("busiest_days", "busiest_days", limit=n_top)
+    if R_FIRSTLAST.search(t):
+        kw: dict = {}
+        if len(dts["days"]) == 1 and not dts["range"]:
+            kw["date"] = dts["days"][0].isoformat()
+        else:
+            kw.update(date_params)
+        return phone_calls("first_last_calls", "first_last_calls", **kw)
+    if R_UNIQUE.search(t) and R_CONTACT.search(t):
+        return phone_calls("unique_vs_repeat", "unique_vs_repeat")
+
+    # ---- calls between two numbers
+    if len(ids["phones"]) >= 2 and R_CALLWORD.search(t) and not times:
+        a, b = ids["phones"][:2]
+        return done("calls_between", [{"tool": "calls_between", "params": {"number": a, "contact": b}}])
+
+    if R_TOWER.search(t) and (R_ADDR_MISMATCH.search(t) or re.search(r"caf|address|முகவரி", t)) and not R_TOWER_PATH.search(t):
+        return phone_calls("tower_districts", "tower_districts")
+    if R_NIGHT.search(t) and not times and not R_TOWER.search(t):
+        return phone_calls("night_activity", "night_activity", **date_params)
+    if times:
+        kw = {"start_time": times[0], "end_time": times[1], **date_params}
+        if len(ids["phones"]) >= 2:
+            kw["contact"] = ids["phones"][1]
+        if re.search(r"\boutgoing\b|\bmo\b|dialled|dialed|made by|வெளிச்செல்லும்|செய்த", t) and not re.search(r"incoming|received", t):
+            kw["direction"] = "MO"
+        elif re.search(r"incoming|received|\bmt\b|உள்வரும்|பெற்ற", t):
+            kw["direction"] = "MT"
+        return phone_calls("calls_in_window", "calls_in_window", **kw)
+    if R_TOP.search(t) and (R_CONTACT.search(t) or n_top):
+        return phone_calls("top_contacts", "top_contacts", limit=n_top, **date_params)
+
+    # ---- tower / CAF
+    if R_TOWER.search(t) and not R_CAF.search(t):
+        if R_TOWER_PATH.search(t):
+            return phone_calls("tower_path", "tower_path", **date_params)
+        return phone_calls("tower_districts", "tower_districts")
+    if R_CAF.search(t):
+        if ids["phones"] or hist_ent("phones"):
+            return phone_calls("caf_lookup", "caf_lookup")
+        if sensitive:
+            return done("sensitive", [], refuse="sensitive")
+        return clar("caf_lookup", "number")
+
+    # ---- IPDR
+    if R_IP.search(t) or ids["ips"]:
+        p = {}
+        if ids["ips"]:
+            p["ip"] = ids["ips"][0]
+        if ids["phones"]:
+            p["number"] = ids["phones"][0]
+        elif not ids["ips"]:
+            h = hist_ent("phones")
+            if h:
+                p["number"] = h; hist_used.append("number")
+        p.update(date_params)
+        return done("ip_sessions", [{"tool": "ip_sessions", "params": p}])
+
+    # ---- bank accounts
+    if acc or (pronoun and re.search(r"account|கணக்கு", t) and hist_ent("accounts")):
+        a = acc[0] if acc else hist_ent("accounts")
+        if not acc:
+            hist_used.append("account")
+        af = _amount_filters(q)
+        wants_txn = R_TXN.search(t) or af or dts["days"] or dts["range"]
+        if len(acc) >= 2:
+            p = {"account": acc[0], "counterparty": acc[1], **_amount_filters(q)}
+            if R_CRIT["debit"].search(t):
+                p["direction"] = "debit"
+            elif R_CRIT["credit"].search(t):
+                p["direction"] = "credit"
+            return done("txn_search", [{"tool": "txn_search", "params": p}])
+        if wants_txn and not (R_ACCSUM.search(t) and not af and not R_TXN.search(t)):
+            p = {"account": a, **af, **date_params}
+            if R_CRIT["credit"].search(t) and not R_CRIT["debit"].search(t):
+                p["direction"] = "credit"
+            elif R_CRIT["debit"].search(t) and not R_CRIT["credit"].search(t):
+                p["direction"] = "debit"
+            return done("txn_search", [{"tool": "txn_search", "params": p}])
+        return done("account_summary", [{"tool": "account_summary", "params": {"account": a}}])
+
+    # ---- calls in a date range without any other qualifier
+    if (ids["phones"] or hist_ent("phones")) and R_CALLWORD.search(t) and (dts["days"] or dts["range"]):
+        return phone_calls("calls_in_window", "calls_in_window", **date_params)
+
+    # ---- generic number questions
+    if ids["phones"] or (pronoun and hist_ent("phones")) or R_PROFILE.search(t):
+        if R_TXN.search(t) and not ids["phones"]:
+            return done("unknown", [], refuse="unknown")
+        num = need("phones", "number")
+        if not num:
+            return clar("number_profile", "number")
+        calls = [{"tool": "number_profile", "params": {"number": num}}, {"tool": "top_contacts", "params": {"number": num, "limit": 5}}]
+        return done("number_profile", calls)
+
+    # ---- bare follow-up that only changes the date / time / number
+    if history and (dts["days"] or dts["range"] or times or R_PRONOUN.search(t)):
+        prev = next((m for m in reversed(history) if m.get("role") == "user"), None)
+        if prev:
+            base = route(prev["content"], history[:history.index(prev)], ctx, ref_date)
+            if base.calls and base.intent not in ("number_profile",):
+                calls = []
+                for c in base.calls:
+                    params = dict(c["params"])
+                    params.update(date_params)
+                    if times and "start_time" in params:
+                        params["start_time"], params["end_time"] = times
+                    if ids["phones"] and "number" in params:
+                        params["number"] = ids["phones"][0]
+                    calls.append({"tool": c["tool"], "params": params})
+                hist_used.append("intent")
+                return done(base.intent, calls)
+    return done("unknown", [], refuse="unknown")
+
+
+def _date_params(dts: dict) -> dict:
+    """start_date/end_date params from extracted dates (single day -> same start and end)."""
+    if dts["range"]:
+        a, b = dts["range"]
+        return {"start_date": a.isoformat(), "end_date": b.isoformat()}
+    if len(dts["days"]) == 1:
+        return {"start_date": dts["days"][0].isoformat(), "end_date": dts["days"][0].isoformat()}
+    return {}

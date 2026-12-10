@@ -1,0 +1,25 @@
+# Canara Bank statement (XLSX). Date only (no time of day); separate Withdrawals/Deposits columns.
+id: canara_xlsx_v1
+title: Canara Bank statement XLSX
+record_type: BANK
+kind: table
+bank: Canara Bank
+file_kinds: [XLSX, XLS, CSV]
+header_search_rows: 40
+detect:
+  text_contains: [Canara Bank]
+required: [date, narration, debit, credit]
+fields:
+  date:      [Txn Date, Value Date Of Txn, Transaction Date]
+  narration: [Description, Particulars, Narration]
+  ref:       [Cheque No, Chq No, Ref No]
+  debit:     [Withdrawals, Withdrawal]
+  credit:    [Deposits, Deposit]
+  balance:   [Balance, Running Balance]
+date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d", "%d %b %Y"]
+preamble:
+  account_no: ['(?i)account\s*(?:no|number)\.?\s*[:\-]?\s*\|?\s*(\d{9,18})']
+  holder_name: ['(?i)account\s*(?:name|holder)\s*[:\-]?\s*\|?\s*([^|\n]+)']
+skip_row_patterns:
+  - '(?i)^(opening|closing)\s+balance'
+  - '(?i)^total\b'

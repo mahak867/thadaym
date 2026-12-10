@@ -1,0 +1,151 @@
+{
+  "note": "ADVISORY ONLY. This is a curated reference list for cyber financial fraud investigations. It is not legal advice and may be incomplete. Every provision and its applicability to the facts of a case must be verified by the Legal Cell / Public Prosecutor before it is invoked.",
+  "note_ta": "ஆலோசனைக்காக மட்டுமே. இது சைபர் நிதி மோசடி விசாரணைகளுக்கான தொகுக்கப்பட்ட குறிப்புப் பட்டியல்; சட்ட ஆலோசனை அல்ல; முழுமையற்றதாகவும் இருக்கலாம். ஒவ்வொரு பிரிவையும், அது வழக்கின் உண்மைகளுக்குப் பொருந்துமா என்பதையும் பயன்படுத்துவதற்கு முன் சட்டப் பிரிவு / அரசு வழக்குரைஞர் சரிபார்க்க வேண்டும்.",
+  "version": "1.0",
+  "provisions": [
+    {
+      "act": "BNS 2023", "section": "318", "title": "Cheating",
+      "summary_en": "Deceiving a person and dishonestly inducing them to deliver property or do something they would not otherwise do; sub-section (4) covers cheating that induces delivery of property.",
+      "summary_ta": "ஒருவரை ஏமாற்றி, சொத்தை ஒப்படைக்கச் செய்தல் அல்லது அவர் வேறுவிதமாகச் செய்யாத செயலைச் செய்யத் தூண்டுதல்; உட்பிரிவு (4) சொத்தை ஒப்படைக்கத் தூண்டும் ஏமாற்றுதலைக் குறிக்கிறது.",
+      "applies_when": "Victim was induced by a false investment, task or job offer to transfer money."
+    },
+    {
+      "act": "BNS 2023", "section": "319", "title": "Cheating by personation",
+      "summary_en": "Cheating by pretending to be another person, or knowingly substituting one person for another.",
+      "summary_ta": "மற்றொருவர் போல ஆள்மாறாட்டம் செய்து ஏமாற்றுதல்.",
+      "applies_when": "Offender posed as a bank official, police officer, company representative or any other person to obtain money."
+    },
+    {
+      "act": "BNS 2023", "section": "316", "title": "Criminal breach of trust",
+      "summary_en": "Dishonest misappropriation or conversion of property that was entrusted to a person.",
+      "summary_ta": "ஒருவரிடம் ஒப்படைக்கப்பட்ட சொத்தை நேர்மையற்ற முறையில் கையாடல் செய்தல் அல்லது தனக்குப் பயன்படுத்துதல்.",
+      "applies_when": "Funds or assets entrusted to the accused (for example as an agent or custodian) were dishonestly misappropriated."
+    },
+    {
+      "act": "BNS 2023", "section": "317", "title": "Stolen property",
+      "summary_en": "Dishonestly receiving or retaining property obtained through theft, extortion, robbery, cheating or criminal breach of trust.",
+      "summary_ta": "திருட்டு, மிரட்டிப் பறித்தல், கொள்ளை, ஏமாற்றுதல் அல்லது நம்பிக்கை மோசடி மூலம் பெறப்பட்ட சொத்தை நேர்மையற்ற முறையில் பெறுதல் அல்லது வைத்திருத்தல்.",
+      "applies_when": "Mule account holders knowingly received or retained money that was obtained by cheating."
+    },
+    {
+      "act": "BNS 2023", "section": "61", "title": "Criminal conspiracy",
+      "summary_en": "An agreement between two or more persons to commit an illegal act, or a legal act by illegal means.",
+      "summary_ta": "இருவர் அல்லது அதற்கு மேற்பட்டோர் சட்டவிரோதச் செயலையோ, சட்டவிரோத வழியில் சட்டப்படியான செயலையோ செய்ய ஒப்புக்கொள்ளுதல்.",
+      "applies_when": "Evidence suggests coordination among several persons, such as callers, mule account holders and cash-out agents."
+    },
+    {
+      "act": "BNS 2023", "section": "3(5)", "title": "Acts done by several persons in furtherance of common intention",
+      "summary_en": "Each person is liable for a criminal act done by several persons in furtherance of their common intention, as if done by him alone.",
+      "summary_ta": "பொது நோக்கத்தை நிறைவேற்றப் பலர் செய்த குற்றச் செயலுக்கு, ஒவ்வொருவரும் தனியாகச் செய்ததைப் போலவே பொறுப்பாவார்.",
+      "applies_when": "More than one accused took part in the same offence with a shared intention."
+    },
+    {
+      "act": "BNS 2023", "section": "111", "title": "Organised crime",
+      "summary_en": "Continuing unlawful activity, including cyber-crimes with severe consequences and economic offences, by a member of an organised crime syndicate acting for pecuniary or other benefit.",
+      "summary_ta": "ஒழுங்கமைக்கப்பட்ட குற்றக் கும்பலின் உறுப்பினர் பொருளாதாரப் பயன் அல்லது பிற பயனுக்காகத் தொடர்ந்து செய்யும் சட்டவிரோதச் செயல்கள் (கடும் விளைவுள்ள சைபர் குற்றங்கள், பொருளாதாரக் குற்றங்கள் உட்பட).",
+      "applies_when": "A syndicate with repeated activity (for example multiple cases sharing mule accounts or devices) is indicated. Needs careful legal review."
+    },
+    {
+      "act": "BNS 2023", "section": "308", "title": "Extortion",
+      "summary_en": "Intentionally putting a person in fear of injury and thereby dishonestly inducing them to deliver property.",
+      "summary_ta": "ஒருவருக்குத் தீங்கு குறித்த அச்சத்தை ஏற்படுத்தி, அதன் மூலம் நேர்மையற்ற முறையில் சொத்தை ஒப்படைக்கச் செய்தல்.",
+      "applies_when": "Money was obtained by threats, such as fake arrest or digital-arrest calls, or threats to expose private material."
+    },
+    {
+      "act": "BNS 2023", "section": "336", "title": "Forgery",
+      "summary_en": "Making a false document or false electronic record with intent to cause damage or injury, to support a claim or title, or to commit fraud. Sub-sections cover forgery for the purpose of cheating.",
+      "summary_ta": "இழப்பு அல்லது தீங்கு விளைவிக்கும் நோக்கத்துடன், உரிமை கோரலை ஆதரிக்க அல்லது மோசடி செய்ய போலி ஆவணம் அல்லது போலி மின்னணுப் பதிவை உருவாக்குதல்; ஏமாற்றும் நோக்கிலான போலியாக்கமும் உட்பிரிவுகளில் உள்ளது.",
+      "applies_when": "Fake KYC documents, forged IDs or fabricated electronic records were used to open accounts or SIMs."
+    },
+    {
+      "act": "BNS 2023", "section": "338", "title": "Forgery of valuable security, will, etc.",
+      "summary_en": "Forgery of a valuable security, a will, or an authority to adopt a son, or to receive money or a valuable security.",
+      "summary_ta": "மதிப்புள்ள உறுதிச்சீட்டு, உயில் போன்றவற்றையோ, பணம் அல்லது மதிப்புள்ள உறுதிச்சீட்டைப் பெறுவதற்கான அதிகாரப் பத்திரத்தையோ போலியாக உருவாக்குதல்.",
+      "applies_when": "A forged instrument (for example a cheque or authority letter) was used to move money. Check whether the document is a valuable security."
+    },
+    {
+      "act": "BNS 2023", "section": "340", "title": "Forged document or electronic record and using it as genuine",
+      "summary_en": "Dishonestly or fraudulently using, as genuine, a document or electronic record that is known or believed to be forged.",
+      "summary_ta": "போலியானது என்று அறிந்த அல்லது நம்பும் ஆவணம் அல்லது மின்னணுப் பதிவை நேர்மையற்ற அல்லது மோசடியான முறையில் உண்மையானதாகப் பயன்படுத்துதல்.",
+      "applies_when": "Forged identity or address proof was submitted to a bank or telecom operator."
+    },
+    {
+      "act": "IT Act 2000", "section": "43", "title": "Penalty and compensation for damage to computer, computer system, etc.",
+      "summary_en": "Accessing a computer or network, or downloading, introducing malware, disrupting or tampering with data, without the owner's permission, makes the person liable to pay compensation.",
+      "summary_ta": "உரிமையாளரின் அனுமதியின்றி கணினி அல்லது வலையமைப்பை அணுகுதல், தரவை எடுத்தல், தீம்பொருளை நுழைத்தல், தரவைச் சிதைத்தல் ஆகியவற்றுக்கு இழப்பீடு செலுத்தும் பொறுப்பு ஏற்படும்.",
+      "applies_when": "Unauthorised access to accounts, devices or data (for example account takeover or malware) is indicated."
+    },
+    {
+      "act": "IT Act 2000", "section": "66", "title": "Computer related offences",
+      "summary_en": "If a person dishonestly or fraudulently does any act referred to in section 43, it is an offence.",
+      "summary_ta": "பிரிவு 43-இல் குறிப்பிடப்பட்ட செயலை ஒருவர் நேர்மையற்ற அல்லது மோசடியான முறையில் செய்தால் அது குற்றமாகும்.",
+      "applies_when": "The unauthorised access or damage was done dishonestly or fraudulently."
+    },
+    {
+      "act": "IT Act 2000", "section": "66B", "title": "Punishment for dishonestly receiving stolen computer resource or communication device",
+      "summary_en": "Dishonestly receiving or retaining a stolen computer resource or communication device, knowing or having reason to believe it to be stolen.",
+      "summary_ta": "திருடப்பட்டது என்று அறிந்து அல்லது நம்புவதற்குக் காரணம் இருந்தும், திருடப்பட்ட கணினி வளம் அல்லது தகவல் தொடர்புச் சாதனத்தை நேர்மையற்ற முறையில் பெறுதல் அல்லது வைத்திருத்தல்.",
+      "applies_when": "Handsets or SIM-box devices used in the offence are found to be stolen."
+    },
+    {
+      "act": "IT Act 2000", "section": "66C", "title": "Punishment for identity theft",
+      "summary_en": "Fraudulently or dishonestly using another person's electronic signature, password or other unique identification feature.",
+      "summary_ta": "மற்றொருவரின் மின்னணுக் கையொப்பம், கடவுச்சொல் அல்லது பிற தனித்துவ அடையாளத்தை மோசடியாக அல்லது நேர்மையற்ற முறையில் பயன்படுத்துதல்.",
+      "applies_when": "Someone else's OTP, password, Aadhaar or other identifier was used to open accounts, SIMs or to authorise transactions."
+    },
+    {
+      "act": "IT Act 2000", "section": "66D", "title": "Punishment for cheating by personation by using computer resource",
+      "summary_en": "Cheating by personation using a communication device or computer resource.",
+      "summary_ta": "தகவல் தொடர்புச் சாதனம் அல்லது கணினி வளத்தைப் பயன்படுத்தி ஆள்மாறாட்டம் செய்து ஏமாற்றுதல்.",
+      "applies_when": "The deception was carried out through calls, messages, websites, apps or social media while posing as another person or entity."
+    },
+    {
+      "act": "PMLA 2002", "section": "3", "title": "Offence of money-laundering",
+      "summary_en": "Directly or indirectly attempting to indulge, knowingly assisting, or being a party to any process or activity connected with proceeds of crime, and projecting it as untainted property.",
+      "summary_ta": "குற்றத்தால் கிடைத்த வருமானத்துடன் தொடர்புடைய செயலில் நேரடியாகவோ மறைமுகமாகவோ ஈடுபடுதல், அறிந்தே உதவுதல், அதனைத் தூய்மையான சொத்தாகக் காட்டுதல்.",
+      "applies_when": "Layering of fraud proceeds through mule accounts is indicated and the underlying offence is a scheduled offence. PMLA investigation lies with the Directorate of Enforcement; share information through the proper channel."
+    },
+    {
+      "act": "PMLA 2002", "section": "4", "title": "Punishment for money-laundering",
+      "summary_en": "Provides the punishment for the offence of money-laundering defined in section 3.",
+      "summary_ta": "பிரிவு 3-இல் வரையறுக்கப்பட்ட பணமோசடிக் குற்றத்துக்கான தண்டனையை வழங்குகிறது.",
+      "applies_when": "Used together with section 3 once money-laundering is established by the competent agency."
+    },
+    {
+      "act": "BNSS 2023", "section": "94", "title": "Summons to produce document or other thing",
+      "summary_en": "A court or officer in charge of a police station may summon a person in possession of a document or thing, including electronic communication such as call and bank records, to produce it for an investigation.",
+      "summary_ta": "ஒரு நீதிமன்றம் அல்லது காவல் நிலையப் பொறுப்பு அலுவலர், விசாரணைக்காக அழைப்புப் பதிவுகள், வங்கிப் பதிவுகள் உள்ளிட்ட ஆவணம் அல்லது பொருளை வைத்திருப்பவரை அவற்றைச் சமர்ப்பிக்கச் சம்மன் செய்யலாம்.",
+      "applies_when": "Requesting CDR, IPDR, CAF, KYC and statements from telecom operators, banks and intermediaries."
+    },
+    {
+      "act": "BNSS 2023", "section": "105", "title": "Recording of search and seizure through audio-video electronic means",
+      "summary_en": "The process of search, and of seizure of property during a search, must be recorded through audio-video electronic means, preferably by mobile phone.",
+      "summary_ta": "சோதனை மற்றும் சோதனையின்போது சொத்து பறிமுதல் செய்யும் நடவடிக்கையை, முன்னுரிமையாகக் கைபேசி மூலம், ஒலி-ஒளிப் பதிவு செய்ய வேண்டும்.",
+      "applies_when": "Devices, SIMs or documents are seized during a search."
+    },
+    {
+      "act": "BNSS 2023", "section": "106", "title": "Power of police officer to seize certain property",
+      "summary_en": "A police officer may seize property alleged or suspected to have been stolen or found under circumstances creating suspicion of an offence; used in practice to freeze bank accounts. The seizure must be reported to the Magistrate.",
+      "summary_ta": "திருடப்பட்டதாக அல்லது குற்றம் நடந்ததாகச் சந்தேகிக்கத்தக்க சூழலில் கண்டறியப்பட்ட சொத்தை காவல் அதிகாரி பறிமுதல் செய்யலாம்; நடைமுறையில் வங்கிக் கணக்குகளை முடக்கப் பயன்படுகிறது. பறிமுதலை நீதித்துறை நடுவருக்குத் தெரிவிக்க வேண்டும்.",
+      "applies_when": "Freezing mule or beneficiary accounts that hold suspected fraud proceeds."
+    },
+    {
+      "act": "BNSS 2023", "section": "107", "title": "Attachment, forfeiture or restoration of property (proceeds of crime)",
+      "summary_en": "A Magistrate's order is required to attach, and later forfeit, property that is the proceeds of crime; the police officer applies to the court.",
+      "summary_ta": "குற்றத்தால் கிடைத்த வருமானமான சொத்தை பறிமுதல் செய்து (attach) பின்னர் இழப்பீடாக்க (forfeit), நீதித்துறை நடுவரின் உத்தரவு தேவை; காவல் அதிகாரி நீதிமன்றத்தில் விண்ணப்பிக்க வேண்டும்.",
+      "applies_when": "Proceeds of the fraud need to be held beyond a temporary freeze or restored to victims."
+    },
+    {
+      "act": "BSA 2023", "section": "61", "title": "Admissibility of electronic or digital record",
+      "summary_en": "An electronic or digital record is not to be denied legal effect, validity or enforceability only because it is in electronic form.",
+      "summary_ta": "ஒரு மின்னணு அல்லது டிஜிட்டல் பதிவு மின்னணு வடிவில் இருப்பதால் மட்டும் அதன் சட்ட விளைவு, செல்லுபடித்தன்மை அல்லது செயல்படுத்தத்தக்க தன்மை மறுக்கப்படக் கூடாது.",
+      "applies_when": "Relying on CDR, bank statements, chats or other electronic records as evidence."
+    },
+    {
+      "act": "BSA 2023", "section": "63", "title": "Admissibility of electronic records",
+      "summary_en": "Electronic records are admissible as documents if the conditions in this section are met, supported by a certificate in the prescribed form (Part A by the person in charge of the device or source, Part B by an expert) that includes hash values.",
+      "summary_ta": "இப்பிரிவின் நிபந்தனைகள் நிறைவேற்றப்பட்டால் மின்னணுப் பதிவுகள் ஆவணங்களாக ஏற்கப்படும்; இதற்கு, ஹாஷ் மதிப்புகளுடன், விதிக்கப்பட்ட படிவத்தில் சான்றிதழ் (பகுதி A சாதனம் அல்லது மூலத்தின் பொறுப்பாளரால், பகுதி B நிபுணரால்) தேவை.",
+      "applies_when": "Producing any electronic record (CDR, IPDR, statements, extracts) in court; prepare the S.63 certificate with SHA-256 values."
+    }
+  ]
+}

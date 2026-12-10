@@ -1,0 +1,26 @@
+# SBI statement (CSV). Date+time in one column, separate Debit/Credit columns.
+id: sbi_csv_v1
+title: SBI statement CSV
+record_type: BANK
+kind: table
+bank: SBI
+file_kinds: [CSV, XLSX, XLS]
+header_search_rows: 40
+detect:
+  text_contains: [State Bank of India]
+required: [date, narration, debit, credit]
+fields:
+  date:      [Txn Date, Transaction Date, Post Date]
+  narration: [Description, Narration, Transaction Remarks]
+  ref:       [Ref No./Cheque No., Ref No, Cheque No, Reference No]
+  debit:     [Debit, Withdrawal Amt., Dr Amount]
+  credit:    [Credit, Deposit Amt., Cr Amount]
+  balance:   [Balance, Running Balance]
+date_formats: ["%d-%m-%Y %H:%M:%S", "%d %b %Y %H:%M:%S", "%d-%m-%Y", "%d %b %Y"]
+preamble:
+  account_no: ['(?i)account\s*(?:no|number)\.?\s*[:\-]?\s*\|?\s*(\d{9,18})']
+  holder_name: ['(?i)account\s*name\s*[:\-]?\s*\|?\s*([^|\n]+)']
+skip_row_patterns:
+  - '(?i)^(opening|closing)\s+balance'
+  - '(?i)^total\b'
+  - '(?i)computer generated'

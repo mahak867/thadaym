@@ -1,0 +1,22 @@
+To: {{ to_email }}
+Subject: Request under Section 94 BNSS for {{ records_requested }} - Crime No. {{ crime_no }}
+
+Dear {{ nodal_officer_name }},
+Nodal Officer, {{ operator_name }}
+
+A case in Crime No. {{ crime_no }} of {{ station }} Police Station, {{ district }} District, is under
+investigation. Under Section 94 of the Bharatiya Nagarik Suraksha Sanhita, 2023, kindly provide
+{{ records_requested }} for the following number(s) for the period {{ period_from }} to {{ period_to }}:
+
+{{ numbers }}
+
+Please send the records in electronic form (CSV/XLSX) with the certificate under Section 63 of the
+Bharatiya Sakshya Adhiniyam, 2023. The formal letter bearing Ref. No. {{ ref_no }} is being sent separately.
+Time allowed: {{ reply_within }}.
+
+Regards,
+{{ io_name }}
+{{ io_designation }}, {{ station }}, {{ district }}
+
+--
+Crime No. {{ crime_no }} | Prepared by {{ generated_by }} | {{ generated_at }}

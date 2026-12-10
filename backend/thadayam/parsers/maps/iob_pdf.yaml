@@ -1,0 +1,27 @@
+# Indian Overseas Bank statement (text-layer PDF, ruled table repeated on each page).
+id: iob_pdf_v1
+title: IOB statement PDF
+record_type: BANK
+kind: table
+bank: IOB
+file_kinds: [PDF_TEXT]
+header_search_rows: 40
+required: [date, narration, debit, credit]
+detect:
+  text_contains: [Indian Overseas Bank]
+fields:
+  date:      [Date, Txn Date, Tran Date]
+  time:      [Time]
+  narration: [Narration, Particulars, Description]
+  ref:       [Chq/Ref No, Ref No, Cheque No]
+  debit:     [Withdrawal, Withdrawals, Debit]
+  credit:    [Deposit, Deposits, Credit]
+  balance:   [Balance, Running Balance]
+date_formats: ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y"]
+time_formats: ["%H:%M:%S", "%H:%M"]
+preamble:
+  account_no: ['(?i)account\s*(?:no|number)\.?\s*[:\-]?\s*\|?\s*(\d{9,18})']
+  holder_name: ['(?i)account\s*(?:name|holder)\s*[:\-]?\s*\|?\s*([^|\n]+)']
+skip_row_patterns:
+  - '(?i)^(opening|closing)\s+balance'
+  - '(?i)^total\b'

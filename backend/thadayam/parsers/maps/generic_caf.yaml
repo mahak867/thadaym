@@ -1,0 +1,22 @@
+# Subscriber (CAF) records as a table: one row per SIM.
+id: generic_caf_v1
+title: Generic CAF table
+record_type: CAF
+kind: table
+file_kinds: [CSV, XLSX, XLS, PDF_TEXT]
+header_search_rows: 30
+required: [msisdn, name, address]
+fields:
+  msisdn:           [Mobile Number, MSISDN, Mobile No, Phone Number]
+  name:             [Subscriber Name, Customer Name, Name]
+  father_or_spouse: [Father/Husband Name, Father Name, Father/Spouse Name, Spouse Name]
+  dob:              [Date of Birth, DOB]
+  address:          [Address, Residential Address, Local Address, Permanent Address]
+  id_type:          [ID Proof Type, ID Type, POI Type]
+  id_number:        [ID Proof Number, ID Number, POI Number]
+  iccid:            [ICCID, SIM Number]
+  imei:             [IMEI at Activation, Activation IMEI, IMEI]
+  activation_date:  [Activation Date, Date of Activation]
+  operator:         [Operator, Service Provider]
+  circle:           [Circle, Licensed Service Area, LSA]
+date_formats: ["%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%d-%b-%Y"]

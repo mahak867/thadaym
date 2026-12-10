@@ -1,0 +1,24 @@
+# Generic IPDR export with NAT (private + public IP/port) columns.
+id: generic_ipdr_v1
+title: Generic IPDR
+record_type: IPDR
+kind: table
+file_kinds: [CSV, XLSX, XLS]
+header_search_rows: 40
+required: [msisdn, public_ip, start]
+fields:
+  msisdn:      [MSISDN, Mobile No, Subscriber No, Calling Number]
+  src_ip:      [Private IP, Source IP, Src IP, Framed IP]
+  src_port:    [Private Port, Source Port, Src Port]
+  public_ip:   [Public IP, NAT IP, Translated IP, Public Source IP]
+  public_port: [Public Port, NAT Port, Translated Port]
+  dst_ip:      [Destination IP, Dest IP, Dst IP]
+  dst_port:    [Destination Port, Dest Port, Dst Port]
+  start:       [Session Start, Start Time, Session Start Time]
+  end:         [Session End, End Time, Session End Time]
+  bytes_up:    [Upload Bytes, Bytes Up, Uplink Bytes, Data Volume Up]
+  bytes_down:  [Download Bytes, Bytes Down, Downlink Bytes, Data Volume Down]
+  imei:        [IMEI]
+  cell_id:     [Cell ID, Cell Id]
+datetime_formats: ["%Y-%m-%d %H:%M:%S", "%d-%m-%Y %H:%M:%S", "%d/%m/%Y %H:%M:%S", "%Y-%m-%dT%H:%M:%S"]
+date_formats: ["%Y-%m-%d"]
