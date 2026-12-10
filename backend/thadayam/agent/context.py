@@ -11,6 +11,7 @@ class CaseContext:
     max_date: date | None = None
     min_date: date | None = None
     targets: list[str] = field(default_factory=list)  # CDR numbers, most rows first
+    target_counts: dict[str, int] = field(default_factory=dict)  # CDR rows per target number
     accounts: set[str] = field(default_factory=set)
     imeis: set[str] = field(default_factory=set)
     caf_numbers: set[str] = field(default_factory=set)
@@ -34,7 +35,9 @@ def build_context(conn, case_id: int) -> CaseContext:
                 (SELECT max(start_ts)::date FROM cdr WHERE case_id=%s), (SELECT max(txn_ts)::date FROM bank_txn WHERE case_id=%s),
                 (SELECT max(start_ts)::date FROM ipdr WHERE case_id=%s)) AS hi""", (case_id,) * 6).fetchone()
     ctx = CaseContext(case_id=case_id, min_date=dates["lo"], max_date=dates["hi"])
-    ctx.targets = [r["target_no"] for r in q("SELECT target_no FROM cdr WHERE case_id=%s GROUP BY 1 ORDER BY count(*) DESC, 1")]
+    tg = q("SELECT target_no, count(*) AS n FROM cdr WHERE case_id=%s GROUP BY 1 ORDER BY count(*) DESC, 1")
+    ctx.targets = [r["target_no"] for r in tg]
+    ctx.target_counts = {r["target_no"]: r["n"] for r in tg}
     rows = conn.execute("""SELECT account_no AS v FROM bank_txn WHERE case_id=%s UNION
                            SELECT counterparty FROM bank_txn WHERE case_id=%s AND counterparty ~ '^[0-9]{9,18}$'""", (case_id, case_id)).fetchall()
     ctx.accounts = {r["v"] for r in rows}

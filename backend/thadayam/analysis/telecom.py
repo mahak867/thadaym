@@ -477,3 +477,80 @@ def calls_between(conn, case_id, number, contact, limit=20, **_):
     summary["entity_known"] = bool(own) or conn.execute(
         "SELECT 1 FROM cdr WHERE case_id=%s AND (target_no IN (%s,%s) OR other_no IN (%s,%s)) LIMIT 1", (case_id, a, b, a, b)).fetchone() is not None
     return make_result("calls_between", {"number": a, "contact": b}, summary, rows)
+
+
+# ----------------------------------------------------------------------------- location now / related numbers
+@tool("last_known_location", "Last tower location of a number in its CDR, with the time of that event. The records only hold "
+      "historic locations: the current (live) location is not in the case records.", {"number": P_NUMBER}, ["number"])
+def last_known_location(conn, case_id, number, **_):
+    number = norm_phone(number)
+    res = q(conn, f"""SELECT c.*, f.rel_path AS _file {FROM} WHERE c.case_id=%s AND c.target_no=%s
+            AND (c.cell_id IS NOT NULL OR c.tower_addr IS NOT NULL) ORDER BY c.start_ts DESC, c.id DESC LIMIT 1""", (case_id, number))
+    last_any = q(conn, "SELECT max(start_ts) AS t, count(*) AS n FROM cdr WHERE case_id=%s AND target_no=%s", (case_id, number))[0]
+    if not res:
+        return make_result("last_known_location", {"number": number}, {"found": False, "entity_known": bool(last_any["n"])}, [])
+    r = res[0]
+    row = {"ts": ts_str(r["start_ts"]), "cell_id": r["cell_id"], "tower_addr": r["tower_addr"], "district": district_of(r["tower_addr"]),
+           "call_type": r["call_type"], "_cite": _cite("cdr", r)}
+    summary = {"found": True, "last_ts": row["ts"], "cell_id": r["cell_id"], "tower_addr": r["tower_addr"], "district": row["district"],
+               "last_record_ts": ts_str(last_any["t"]), "records_for_number": last_any["n"], "live_location_available": False}
+    return make_result("last_known_location", {"number": number}, summary, [row])
+
+
+@tool("related_numbers", "Numbers most strongly linked to a (suspect) number: call-forwarding destination, numbers seen on the same "
+      "handset (IMEI) and its most frequent contacts, ranked by how many of these signals each shows. An indicator.",
+      {"number": P_NUMBER, "limit": P_LIMIT}, ["number"])
+def related_numbers(conn, case_id, number, limit=5, **_):
+    number = norm_phone(number)
+    mobile = r"^[6-9][0-9]{9}$"
+    cand: dict[str, dict] = {}
+
+    def get(n: str) -> dict:
+        return cand.setdefault(n, {"number": n, "signals": [], "forwarding_events": 0, "shared_imeis": [], "shared_imei_events": 0,
+                                   "calls": 0, "outgoing": 0, "incoming": 0, "cids": []})
+
+    fwd = q(conn, f"""SELECT c.fwd_to AS n, count(*) AS k, min(c.id) AS cid {FROM} WHERE c.case_id=%s AND c.target_no=%s AND c.fwd_to ~ %s
+            AND c.fwd_to<>%s GROUP BY 1""", (case_id, number, mobile, number))
+    for r in fwd:
+        g = get(r["n"])
+        g["signals"].append("forwarding")
+        g["forwarding_events"] = r["k"]
+        g["cids"].append(r["cid"])
+    imeis = [r["imei"] for r in q(conn, "SELECT DISTINCT imei FROM cdr WHERE case_id=%s AND target_no=%s AND imei IS NOT NULL ORDER BY 1", (case_id, number))]
+    if imeis:
+        for r in q(conn, """SELECT target_no AS n, array_agg(DISTINCT imei ORDER BY imei) AS imeis, count(*) AS k, min(id) AS cid FROM cdr
+                WHERE case_id=%s AND imei = ANY(%s) AND target_no<>%s AND target_no ~ %s GROUP BY 1""", (case_id, imeis, number, mobile)):
+            g = get(r["n"])
+            g["signals"].append("same_imei")
+            g["shared_imeis"] = list(r["imeis"])
+            g["shared_imei_events"] = r["k"]
+            g["cids"].append(r["cid"])
+    for r in q(conn, f"""SELECT c.other_no AS n, count(*) AS k, sum((c.call_type='MO')::int) AS mo, sum((c.call_type='MT')::int) AS mt, min(c.id) AS cid
+            {FROM} WHERE c.case_id=%s AND c.target_no=%s AND c.call_type IN {VOICE} AND c.other_no ~ %s AND c.other_no<>%s
+            GROUP BY 1 ORDER BY k DESC, n LIMIT 10""", (case_id, number, mobile, number)):
+        g = get(r["n"])
+        g["signals"].append("frequent_contact")
+        g["calls"], g["outgoing"], g["incoming"] = r["k"], int(r["mo"]), int(r["mt"])
+        g["cids"].append(r["cid"])
+    # calls between the pair for forwarding / IMEI candidates that did not make the top-10 contacts
+    for n, g in cand.items():
+        if "frequent_contact" not in g["signals"]:
+            r = q(conn, f"""SELECT count(*) AS k, sum((c.call_type='MO')::int) AS mo, sum((c.call_type='MT')::int) AS mt {FROM}
+                    WHERE c.case_id=%s AND c.target_no=%s AND c.other_no=%s AND c.call_type IN {VOICE}""", (case_id, number, n))[0]
+            g["calls"], g["outgoing"], g["incoming"] = r["k"], int(r["mo"] or 0), int(r["mt"] or 0)
+    ranked = sorted(cand.values(), key=lambda g: (-len(g["signals"]), -(g["forwarding_events"] > 0), -g["shared_imei_events"], -g["calls"], g["number"]))
+    ranked = ranked[: int(limit or 5)]
+    cs = cites_for(conn, "cdr", [c for g in ranked for c in g["cids"]])
+    own = {r["target_no"] for r in q(conn, "SELECT DISTINCT target_no FROM cdr WHERE case_id=%s", (case_id,))}
+    names = {r["msisdn"]: r["name"] for r in q(conn, "SELECT msisdn, name FROM caf WHERE case_id=%s", (case_id,))}
+    rows = []
+    for g in ranked:
+        cites = [cs[c] for c in g["cids"] if c in cs]
+        row = {k: v for k, v in g.items() if k != "cids"}
+        row.update({"signal_count": len(g["signals"]), "has_cdr": g["number"] in own, "caf_name": names.get(g["number"]),
+                    "_cite": cites[0], "_cites": cites})
+        rows.append(row)
+    summary = {"found": bool(rows), "indicator": True, "base_number": number, "candidates": len(cand), "shown": len(rows)}
+    sc = scope(conn, case_id, number)
+    summary["cdr_source"] = sc["source"]
+    return make_result("related_numbers", {"number": number, "limit": int(limit or 5)}, summary, rows)

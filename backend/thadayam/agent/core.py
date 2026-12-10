@@ -20,11 +20,12 @@ from .verifier import verify
 
 # tools whose empty result means the asked-about entity is not in the case (=> refusal)
 ENTITY_TOOLS = {"number_profile", "top_contacts", "busiest_days", "first_last_calls", "unique_vs_repeat", "imei_history", "caf_lookup",
-                "account_summary", "tower_path", "tower_districts", "ip_sessions", "sims_on_imei_imei"}
+                "account_summary", "tower_path", "tower_districts", "ip_sessions", "sims_on_imei_imei", "last_known_location"}
 # detector tools: an empty result is a real finding ("none found") when the dataset they scan exists
 SCAN_NEEDS = {"call_forwarding": ["CDR"], "activity_spikes": ["CDR"], "sims_on_imei": ["CDR"], "txn_search": ["BANK"], "rapid_credit_debit": ["BANK"],
               "round_amounts": ["BANK"], "calls_near_transactions": ["CDR", "BANK"], "money_trail": ["BANK"], "ip_cross_match": ["IPDR"],
-              "cross_case_matches": [], "calls_in_window": ["CDR"], "night_activity": ["CDR"], "calls_between": ["CDR"]}
+              "cross_case_matches": [], "calls_in_window": ["CDR"], "night_activity": ["CDR"], "calls_between": ["CDR"],
+              "victim_summary": ["BANK"], "mule_accounts": ["BANK"], "account_flows": ["BANK"], "case_info": [], "related_numbers": ["CDR"]}
 MAX_ROWS_TO_LLM = 25
 
 
@@ -75,6 +76,8 @@ def _extra_facts(conn, case_id: int, plan: Plan) -> list:
     f.value(T.MAXR)  # row cap printed in "(first N of M rows listed)"
     for v in _entity_strings(plan, ""):
         f.value(v)
+    if plan.entities.get("defaulted_number"):
+        f.value(plan.entities["defaulted_number"])
     row = conn.execute("SELECT crime_no FROM cases WHERE id=%s", (case_id,)).fetchone()
     if row:
         f.value(row["crime_no"])
@@ -132,6 +135,8 @@ def template_answer(conn, case_id: int, plan: Plan, lang: str, question: str = "
         head = T.Renderer(lang).L("Structured case summary (from the uploaded records; findings are indicators for the IO to verify):",
                                   "வழக்கின் கட்டமைக்கப்பட்ட சுருக்கம் (பதிவேற்றிய பதிவுகளிலிருந்து; கண்டுபிடிப்புகள் விசாரணை அதிகாரி சரிபார்க்க வேண்டிய குறிகாட்டிகள்):")
         text = head + "\n\n" + text
+    if plan.entities.get("defaulted_number") and text.strip():
+        text = T.render_default_note(lang, plan.entities["defaulted_number"]) + "\n\n" + text
     if not text.strip():
         return {**refusal("no_data"), "tool_calls": [{"tool": r["tool"], "params": r["params"]} for r in results]}
     return {"text": text, "citations": cites, "results": live, "refused": False, "reason": None,
@@ -242,7 +247,8 @@ def answer(conn, case_id: int, user: dict | None, question: str, llm: LLMClient 
     info, mode, fallback = rules_info, "template", False
     out: dict | None = None
 
-    if llm.active and plan.refuse not in ("sensitive", "document", "opinion") and not plan.clarify and plan.intent not in ("next_steps", "legal", "case_summary"):
+    if llm.active and plan.refuse not in ("sensitive", "document", "opinion") and not plan.clarify and not plan.entities.get("sensitive_caf") \
+            and plan.intent not in ("next_steps", "legal", "case_summary"):
         try:
             if llm.available():
                 r = llm_answer(conn, case_id, llm, question, history, alang, extra)

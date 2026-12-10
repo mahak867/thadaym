@@ -71,6 +71,23 @@ def money(value: Any) -> str:
     return f"{Decimal(str(value)).quantize(Decimal('0.01')):.2f}"
 
 
+def human_duration(minutes: float | int) -> dict:
+    """Readable unit for a duration given in minutes: {"value", "unit": "minutes"|"hours"|"days"}.
+
+    Under 3 hours stays in minutes, under 2 days in hours, otherwise days (one decimal). The value is returned as a
+    number so it becomes a tool fact and the verifier accepts it in the answer.
+    """
+    m = float(minutes)
+    if m < 180:
+        v, unit = m, "minutes"
+    elif m < 48 * 60:
+        v, unit = m / 60, "hours"
+    else:
+        v, unit = m / 1440, "days"
+    v = round(v, 1)
+    return {"value": int(v) if v == int(v) else v, "unit": unit}
+
+
 def ts_str(v: datetime | None) -> str | None:
     return v.strftime("%Y-%m-%d %H:%M:%S") if v else None
 

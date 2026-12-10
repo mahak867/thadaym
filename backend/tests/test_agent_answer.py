@@ -105,9 +105,15 @@ def test_followup_that_number(conn, demo, user):
     assert r["tool_calls"][0]["params"].get("number") == S
 
 
-def test_followup_without_history_asks_clarification(conn, demo, user):
+def test_followup_without_history_defaults_to_main_number(conn, demo, user):
     r = ask(conn, demo, user, "that number's night calls", case=demo.case_b)
-    assert r["tool_calls"] == [] and r["content"].strip() and r["verification"]["failed"] == []
+    ctx_targets = conn.execute("SELECT target_no FROM cdr WHERE case_id=%s GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1", (demo.case_b,)).fetchone()
+    if ctx_targets:
+        assert r["tool_calls"][0]["params"]["number"] == ctx_targets["target_no"] and ctx_targets["target_no"] in r["content"]
+        assert "main CDR target" in r["content"]
+    else:
+        assert r["tool_calls"] == []
+    assert r["content"].strip() and r["verification"]["failed"] == []
 
 
 def test_per_case_isolation(conn, demo, user):

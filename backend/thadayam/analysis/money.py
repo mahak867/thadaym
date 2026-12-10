@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from .common import (P_ACCOUNT, P_DATE, P_LIMIT, P_NUMBER, cites_for, make_result, money, norm_phone, q,
+from .common import (P_ACCOUNT, P_DATE, P_LIMIT, P_NUMBER, cites_for, human_duration, make_result, money, norm_phone, q,
                      setting_int, to_date, tool, ts_str)
 
 BFROM = "FROM bank_txn t JOIN evidence_files f ON f.id=t.file_id"
@@ -160,6 +160,7 @@ def rapid_credit_debit(conn, case_id, account=None, minutes=None, min_amount=Non
                               "credit_from": cr["counterparty"], "debit_ts": ts_str(d["txn_ts"]),
                               "debit_amount": money(d["debit"]), "debit_to": d["counterparty"], "debit_mode": d["mode"],
                               "amount_moved": money(alloc), "minutes_after_credit": _mins(gap) if timed else None,
+                              "after_credit": human_duration(gap / 60) if timed else None,
                               "_cite": _cite(cr), "_cites": [_cite(cr), _cite(d)], "_k": (cr["txn_ts"], d["txn_ts"])})
     pairs.sort(key=lambda x: (x["_k"], x["account"]))
     for x in pairs:
@@ -172,6 +173,7 @@ def rapid_credit_debit(conn, case_id, account=None, minutes=None, min_amount=Non
                "accounts": sorted({x["account"] for x in pairs}), "shown": len(rows)}
     if mins:
         summary["fastest_minutes"], summary["slowest_minutes"] = min(mins), max(mins)
+        summary["fastest"], summary["slowest"] = human_duration(min(mins)), human_duration(max(mins))
     p = {"minutes": window}
     if account:
         p["account"] = str(account).strip()
@@ -408,9 +410,131 @@ def money_trail_tool(conn, case_id, account=None, start_ts=None, min_amount=None
                "first_ts": es[0]["ts"], "last_ts": es[-1]["ts"], "_cite": es[0]["_cite"]}
         if mins:
             hop["min_minutes"], hop["max_minutes"] = min(mins), max(mins)
+            hop["min_hop"], hop["max_hop"] = human_duration(min(mins)), human_duration(max(mins))
         summary["hops"].append(hop)
     if account and not edges:
         summary["entity_known"] = _acct_known(conn, case_id, p["account"])
     if hops:
         summary["fastest_hop_minutes"], summary["slowest_hop_minutes"] = min(hops), max(hops)
+        summary["fastest_hop"], summary["slowest_hop"] = human_duration(min(hops)), human_duration(max(hops))
     return make_result("money_trail", p, summary, edges)
+
+
+# ----------------------------------------------------------------------------- victim / mule / account flows
+def _node_label(nodes: dict[str, dict], acct: str) -> dict:
+    n = nodes.get(acct, {})
+    return {"bank": n.get("bank"), "holder": n.get("holder"), "has_statement": bool(n.get("has_statement"))}
+
+
+@tool("victim_summary", "The victim's side of the money trail: victim account (root of the trail), number of outgoing transfers to other "
+      "accounts, total sent, first and last transfer, first receiving account and the accounts where the trail finally ends "
+      "(no statement in the case, or cash-out). `focus` only selects which fact the answer leads with.",
+      {"account": P_ACCOUNT, "focus": {"type": "string", "enum": ["loss", "account", "first", "final", "count", "all"]}}, [])
+def victim_summary(conn, case_id, account=None, focus=None, **_):
+    tr = money_trail(conn, case_id, account)
+    p = {"focus": focus or "all"}
+    if account:
+        p["account"] = str(account).strip()
+    nodes = {n["id"]: n for n in tr["nodes"]}
+    roots = tr["roots"]
+    if not roots or not tr["edges"]:
+        s = {"found": False}
+        if account:
+            s["entity_known"] = _acct_known(conn, case_id, p["account"])
+        return make_result("victim_summary", p, s, [])
+    root = roots[0]
+    out = [e for e in tr["edges"] if e["from"] == root and not str(e["to"]).startswith("CASH-OUT:")]
+    cash = [e for e in tr["edges"] if e["from"] == root and str(e["to"]).startswith("CASH-OUT:")]
+    if not out:
+        return make_result("victim_summary", p, {"found": False}, [])
+    lab = _node_label(nodes, root)
+    rows = []
+    for e in out:
+        rows.append({"ts": e["ts"], "to": e["to"], "amount": e["amount"], "mode": e["mode"], "ref": e["ref"],
+                     **{f"to_{k}": v for k, v in _node_label(nodes, e["to"]).items() if k != "has_statement"}, "_cite": e["_cite"]})
+    first, last = rows[0], rows[-1]
+    # where the trail ends: accounts that received money in the trail but sent nothing onward
+    # (no statement in the case, a cash-out, or a statement showing no onward transfer)
+    last_in: dict[str, dict] = {}
+    for e in tr["edges"]:
+        last_in[e["to"]] = e
+    finals = []
+    for n in tr["nodes"]:
+        if n["is_root"] or Decimal(n["sent_onward"]) > 0:
+            continue
+        e = last_in.get(n["id"])
+        finals.append({"account": n["id"], "cash_out": bool(n["cash_out"]), "has_statement": bool(n["has_statement"]), "bank": n["bank"],
+                       "holder": n["holder"], "layer": n["layer"], "received": n["received"],
+                       "last_received_ts": e["ts"] if e else None, "_cite": e["_cite"] if e else first["_cite"]})
+    finals.sort(key=lambda f: (f["cash_out"], f["layer"], f["account"]))
+    summary = {"found": True, "victim_account": root, "bank": lab["bank"], "holder": lab["holder"], "has_statement": lab["has_statement"],
+               "outgoing_transfers": len(rows), "total_sent": money(sum(Decimal(r["amount"]) for r in rows)),
+               "receiving_accounts": len({r["to"] for r in rows}), "first_transfer": first, "last_transfer": last,
+               "first_receiving_account": first["to"], "cash_withdrawn": money(sum(Decimal(e["amount"]) for e in cash)),
+               "cash_withdrawals": len(cash), "final_accounts": finals, "final_account_count": len(finals),
+               "trail_accounts": len(tr["nodes"]), "trail_layers": max((e["layer"] for e in tr["edges"]), default=0),
+               "min_transfer_considered": money(setting_int(conn, "trail_min_amount", 10000))}
+    return make_result("victim_summary", p, summary, rows)
+
+
+@tool("mule_accounts", "Intermediate (pass-through / mule candidate) accounts of the money trail: every account that received money "
+      "from the victim's trail and is not the victim or a cash-out, with bank, holder, layer, amounts received and passed on, and whether "
+      "its statement is in the case. An indicator.", {"account": P_ACCOUNT}, [])
+def mule_accounts(conn, case_id, account=None, **_):
+    tr = money_trail(conn, case_id, account)
+    p = {"account": str(account).strip()} if account else {}
+    first_in: dict[str, dict] = {}
+    for e in tr["edges"]:
+        first_in.setdefault(e["to"], e)
+    rows = []
+    for n in tr["nodes"]:
+        if n["is_root"] or n["cash_out"]:
+            continue
+        e = first_in[n["id"]]
+        rows.append({"account": n["id"], "layer": n["layer"], "bank": n["bank"], "holder": n["holder"], "has_statement": bool(n["has_statement"]),
+                     "received": n["received"], "sent_onward": n["sent_onward"], "first_received_ts": e["ts"], "first_received_from": e["from"],
+                     "_cite": e["_cite"]})
+    summary = {"found": bool(rows), "indicator": True, "roots": tr["roots"], "mule_accounts": len(rows),
+               "with_statement": sum(1 for r in rows if r["has_statement"]),
+               "without_statement": [r["account"] for r in rows if not r["has_statement"]],
+               "layers": max((r["layer"] for r in rows), default=0)}
+    if account and not rows:
+        summary["entity_known"] = _acct_known(conn, case_id, p["account"])
+    return make_result("mule_accounts", p, summary, rows)
+
+
+@tool("account_flows", "Counterparties of one account: where it sent money (direction out), where it received money from (in), or both; "
+      "totals per counterparty from all bank statements of the case. Transfers below the trail minimum amount are ignored.",
+      {"account": P_ACCOUNT, "direction": {"type": "string", "enum": ["out", "in", "both"]}, "min_amount": {"type": "number"},
+       "limit": P_LIMIT}, ["account"])
+def account_flows(conn, case_id, account, direction="out", min_amount=None, limit=20, **_):
+    account = str(account).strip()
+    direction = direction if direction in ("out", "in", "both") else "out"
+    floor = Decimal(str(min_amount if min_amount not in (None, "") else setting_int(conn, "trail_min_amount", 10000)))
+    edges, stmt = _edges(conn, case_id)
+    rows: list[dict] = []
+    for d, label in (("out", "sent_to"), ("in", "received_from")):
+        if direction not in (d, "both"):
+            continue
+        agg: dict[str, dict] = {}
+        for e in edges:
+            a, other = (e["src"], e["dst"]) if d == "out" else (e["dst"], e["src"])
+            if a != account or e["amount"] < floor:
+                continue
+            g = agg.setdefault(other, {"n": 0, "total": Decimal(0), "first": e["ts"], "last": e["ts"], "cite": e["cite"]})
+            g["n"] += 1
+            g["total"] += e["amount"]
+            g["last"] = max(g["last"], e["ts"])
+        for other, g in sorted(agg.items(), key=lambda kv: (-kv[1]["total"], kv[0])):
+            st = stmt.get(other) or {}
+            rows.append({"direction": d, "counterparty": other, "transfers": g["n"], "total": money(g["total"]), "first_ts": ts_str(g["first"]),
+                         "last_ts": ts_str(g["last"]), "bank": st.get("bank"), "holder": st.get("holder"), "has_statement": bool(st),
+                         "cash_out": other.startswith("CASH-OUT:"), "_cite": g["cite"]})
+    rows = rows[: int(limit or 20)]
+    p = {"account": account, "direction": direction}
+    summary = {"found": bool(rows), "min_amount": money(floor), "has_statement": account in stmt, "counterparties": len(rows),
+               "total": money(sum(Decimal(r["total"]) for r in rows)), "shown": len(rows),
+               "out_counterparties": sum(1 for r in rows if r["direction"] == "out"), "in_counterparties": sum(1 for r in rows if r["direction"] == "in")}
+    if not rows:
+        summary["entity_known"] = _acct_known(conn, case_id, account)
+    return make_result("account_flows", p, summary, rows)

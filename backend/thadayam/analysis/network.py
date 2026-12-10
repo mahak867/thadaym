@@ -233,3 +233,21 @@ def links(conn, case_id: int) -> dict:
         if nid in nodes:
             nodes[nid].setdefault("shared_with", []).append(m["other_crime_no"])
     return {"nodes": list(nodes.values()), "edges": edges, "matches": matches}
+
+
+# ----------------------------------------------------------------------------- case metadata
+@tool("case_info", "Case metadata from the case record: crime number, police station, district, incident date, description (case "
+      "title), status, when it was opened and by whom.", {}, [])
+def case_info(conn, case_id, **_):
+    c = conn.execute("""SELECT c.*, u.full_name AS creator FROM cases c LEFT JOIN users u ON u.id=c.created_by WHERE c.id=%s""", (case_id,)).fetchone()
+    if not c:
+        return make_result("case_info", {}, {"found": False}, [])
+    cite = {"table": "cases", "row_id": c["id"], "file": f"case record {c['crime_no']}", "sheet": None, "row_no": None, "page_no": None}
+    desc = c["description"] or ""
+    summary = {"found": True, "crime_no": c["crime_no"], "station": c["station"], "district": c["district"],
+               "incident_date": c["incident_date"].isoformat() if c["incident_date"] else None, "description": desc or None,
+               "status": c["status"],
+               "opened_by": c["creator"], "_cite": cite}
+    import re
+    amounts = [x for tok in re.findall(r"\d[\d,]*(?:\.\d+)?", desc) for x in (tok.rstrip(",."), tok.replace(",", "").rstrip("."))]
+    return make_result("case_info", {}, summary, [{"field": "case", "_cite": cite}], extra_facts=amounts)

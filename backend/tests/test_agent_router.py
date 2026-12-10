@@ -270,12 +270,13 @@ def test_followup_inherits_previous_intent(conn, demo):
     assert p.intent == "calls_in_window" and p.calls[0]["params"]["start_time"] == "02:00" and p.calls[0]["params"]["end_time"] == "05:00"
 
 
-def test_missing_number_asks_for_clarification(conn, demo):
+def test_missing_number_defaults_to_main_target(conn, demo):
     ctx = build_context(conn, demo.case_a)
     p = route("What are the top contacts?", [], ctx)
-    assert p.intent == "top_contacts" and p.clarify == "number" and not p.calls
+    assert p.intent == "top_contacts" and not p.clarify and p.calls[0]["params"]["number"] == ctx.targets[0]
+    assert p.entities["defaulted_number"] == ctx.targets[0]
     p = route("night calls", [], ctx)
-    assert p.clarify == "number"
+    assert p.intent == "night_activity" and p.calls[0]["params"]["number"] == ctx.targets[0]
 
 
 def test_unknown_gibberish_refuses(conn, demo):
