@@ -30,7 +30,7 @@ function layout(trail: MoneyTrail) {
   edges.forEach(e => { nOut.set(e.source, (nOut.get(e.source) || 0) + 1); nIn.set(e.target, (nIn.get(e.target) || 0) + 1); });
   const cols = new Map<number, Placed[]>();
   for (const n of trail.nodes) {
-    const h = Math.max(78, 20 * Math.max(nOut.get(n.id) || 0, nIn.get(n.id) || 0) + 28);
+    const h = Math.min(260, Math.max(78, 20 * Math.max(nOut.get(n.id) || 0, nIn.get(n.id) || 0) + 28));
     const p: Placed = { ...n, x: 0, y: 0, h, layer: layer.get(n.id) || 0 };
     if (!cols.has(p.layer)) cols.set(p.layer, []);
     cols.get(p.layer)!.push(p);
@@ -62,7 +62,7 @@ export default function MoneyTab({ caseId, openSource }: CaseCtx) {
   const all = useLoad(() => api.get<MoneyTrail>(`/cases/${caseId}/money-trail`), [caseId]);
   const sel = useLoad(() => account ? api.get<MoneyTrail>(`/cases/${caseId}/money-trail?account=${encodeURIComponent(account)}`) : Promise.resolve(null), [caseId, account]);
   const trail = account ? sel.data : all.data;
-  const options = all.data?.nodes || [];
+  const options = (all.data?.nodes || []).filter(n => !n.cash_out);
   const L = useMemo(() => (trail ? layout(trail) : null), [trail]);
   const err = all.error || sel.error; const loading = all.loading || sel.loading;
   const total = L ? L.edges.filter(e => (L.placed.get(e.source)?.layer || 0) === 0).reduce((s, e) => s + Number(e.amount), 0) : 0;

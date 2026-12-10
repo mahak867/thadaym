@@ -38,7 +38,6 @@ export default function LinksTab({ caseId, openSource }: CaseCtx) {
         { selector: 'node:selected', style: { 'border-color': '#c8710a', 'border-width': 4 } },
       ] as cytoscape.StylesheetStyle[],
       layout: { name: 'cose', animate: false, padding: 16, nodeRepulsion: () => 14000, idealEdgeLength: () => 70, nodeOverlap: 30, gravity: 0.4, numIter: 1500, randomize: true },
-      wheelSensitivity: 0.3,
     });
     cy.on('tap', 'edge', ev => { const d = ev.target.data(); setSel({ title: d.label || `${d.source} → ${d.target}`, cites: d.cites }); });
     cy.on('tap', 'node', ev => { const d = ev.target.data(); const cites = data.edges.filter(e => e.source === d.id || e.target === d.id).flatMap(e => e.citations || []); setSel({ title: d.label, cites }); });

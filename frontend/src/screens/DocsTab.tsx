@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { api, ApiError } from '../api';
 import { useI18n } from '../i18n';
+import { useAuth } from '../auth';
 import { Chip, Empty, ErrorBox, Field, HashCell, Spinner, useLoad, useToast } from '../components/ui';
 import type { CaseCtx } from './Workspace';
 import type { GeneratedDoc, Template } from '../types';
@@ -8,10 +9,10 @@ import { fmtDT, saveBlob } from '../util';
 import { emitRoom } from '../room/events';
 
 const fname = (f: string | { name: string; label?: string }) => (typeof f === 'string' ? f : f.name);
-const flabel = (f: string | { name: string; label?: string }) => (typeof f === 'string' ? f : f.label || f.name);
+const flabel = (f: string | { name: string; label?: string; label_ta?: string }, ta = false) => (typeof f === 'string' ? f : (ta && f.label_ta) || f.label || f.name);
 
 export default function DocsTab({ caseId, detail }: CaseCtx) {
-  const { t } = useI18n(); const toast = useToast();
+  const { t, lang } = useI18n(); const toast = useToast(); const { user } = useAuth();
   const tpls = useLoad(() => api.get<Template[]>('/templates'), []);
   const docs = useLoad(() => api.get<GeneratedDoc[]>(`/cases/${caseId}/documents`), [caseId]);
   const [tid, setTid] = useState<number | ''>('');
@@ -59,7 +60,7 @@ export default function DocsTab({ caseId, detail }: CaseCtx) {
             {missing.length > 0 && <div className="note note-warn" role="alert" style={{ marginBottom: 10 }}>{t('missing_fields')}</div>}
             {names.map(n => {
               const isMissing = missing.includes(n);
-              return <Field key={n} label={(tpl?.fields || []).map(f => [fname(f), flabel(f)]).find(([k]) => k === n)?.[1] || n}>
+              return <Field key={n} label={(tpl?.fields || []).map(f => [fname(f), flabel(f, lang === 'ta')]).find(([k]) => k === n)?.[1] || n}>
                 <input type="text" value={fields[n] || ''} required={isMissing} autoFocus={isMissing && n === missing[0]} onChange={e => setFields(s => ({ ...s, [n]: e.target.value }))}
                   style={isMissing ? { borderColor: '#c8710a', background: '#fff9ee' } : undefined} /></Field>;
             })}
@@ -93,7 +94,7 @@ export default function DocsTab({ caseId, detail }: CaseCtx) {
               const fmts = Object.keys(d.out_paths || d.sha256 || { pdf: 1, docx: 1 });
               const firstHash = d.sha256 ? Object.values(d.sha256)[0] : undefined;
               return (
-                <tr key={d.id}><td className="wrapcell"><b>{d.title}</b><div className="muted small">{d.doc_kind}</div></td><td>v{d.version}</td><td>{d.author || d.author_id}</td><td>{fmtDT(d.created_at)}</td>
+                <tr key={d.id}><td className="wrapcell"><b>{d.title}</b><div className="muted small">{d.doc_kind}</div></td><td>v{d.version}</td><td>{d.author || (d.author_id === user?.id ? user?.full_name || user?.username : `#${d.author_id}`)}</td><td>{fmtDT(d.created_at)}</td>
                   <td><HashCell hash={firstHash} /></td>
                   <td><div className="row">{fmts.map(f => <button key={f} className="btn btn-sm" onClick={() => dl(d, f)}>{f.toUpperCase()}</button>)}</div></td></tr>);
             })}</tbody></table>)}

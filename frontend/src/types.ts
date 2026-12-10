@@ -46,18 +46,18 @@ export interface LinkMatch {
   citations?: Citation[]; note?: string;
 }
 export interface LinksResponse { nodes: LinkNode[]; edges: LinkEdge[]; matches: LinkMatch[] }
-export interface MoneyNode { id: string; account?: string; holder?: string; bank?: string; layer?: number; role?: string }
+export interface MoneyNode { id: string; cash_out?: boolean; account?: string; holder?: string; bank?: string; layer?: number; role?: string }
 export interface MoneyEdge {
   source: string; target: string; amount: number; ts?: string; delay_min?: number | null;
   mode?: string; citation?: Citation; citations?: Citation[];
 }
 export interface MoneyTrail { nodes: MoneyNode[]; edges: MoneyEdge[] }
-export interface TowerPoint { ts: string; cell_id?: string; tower_addr?: string; lat: number; lon: number; citation?: Citation }
-export interface Suggestion { text: string; finding?: string; citations?: Citation[] }
-export interface Template { id: number; name: string; doc_kind: string; lang: string; fields?: (string | { name: string; label?: string; required?: boolean })[] }
+export interface TowerPoint { ts: string; to_ts?: string; events?: number; cell_id?: string; tower_addr?: string; lat: number; lon: number; citation?: Citation }
+export interface Suggestion { text: string; text_ta?: string; finding?: string; finding_ta?: string; citations?: Citation[] }
+export interface Template { id: number; name: string; doc_kind: string; lang: string; fields?: (string | { name: string; label?: string; label_ta?: string; required?: boolean })[] }
 export interface GeneratedDoc {
   id: number; title: string; version: number; doc_kind: string; author?: string; author_id?: number;
-  created_at: string; sha256?: Record<string, string>; out_paths?: Record<string, string>;
+  created_at: string; model_name?: string | null; sha256?: Record<string, string>; out_paths?: Record<string, string>;
 }
 export interface ModelInfo { name: string; version: string; sha256: string; backend: string; available: boolean }
 export interface EvalResult {

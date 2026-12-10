@@ -5,7 +5,7 @@ import type { CaseCtx } from './Workspace';
 import type { Suggestion } from '../types';
 
 export default function NextTab({ caseId, openSource }: CaseCtx) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { data, error, loading, reload } = useLoad(() => api.get<Suggestion[]>(`/cases/${caseId}/suggestions`), [caseId]);
   return (
     <div className="page">
@@ -17,8 +17,8 @@ export default function NextTab({ caseId, openSource }: CaseCtx) {
       <div className="cards">
         {data?.map((s, i) => (
           <div className="card sug" key={i}>
-            <div className="sug-text">{i + 1}. {s.text}</div>
-            {s.finding && <div className="sug-finding"><b>{t('finding')}:</b> {s.finding}</div>}
+            <div className="sug-text">{i + 1}. {(lang === 'ta' && s.text_ta) || s.text}</div>
+            {s.finding && <div className="sug-finding"><b>{t('finding')}:</b> {(lang === 'ta' && s.finding_ta) || s.finding}</div>}
             <div className="row wrap" style={{ marginTop: 10 }}>
               {(s.citations || []).map((c, j) => <button key={j} className="cite" onClick={() => openSource(c)} title={`${c.file} · ${c.table} #${c.row_id}`}>{j + 1}</button>)}
             </div>

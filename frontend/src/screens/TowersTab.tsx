@@ -81,8 +81,8 @@ export default function TowersTab({ caseId, openSource }: CaseCtx) {
                     <title>{pts[g.idx[0]].tower_addr || pts[g.idx[0]].cell_id} · {g.idx.map(i => fmtDT(pts[i].ts)).join(', ')}</title>
                   </g>);
               })}
-              <g transform={`translate(12,${H - 14 - geo.days.length * 18 + 14})`}>
-                {geo.days.map((d, i) => <g key={d} transform={`translate(0,${i * 18})`}><circle r="6" cx="6" cy="-4" fill={DAY_COLORS[i % DAY_COLORS.length]} /><text x="18" fontSize="12" fill="#3b475b">{d}</text></g>)}
+              <g transform={`translate(12,${H - 14 - Math.min(geo.days.length, 6) * 18 + 14})`}>
+                {(geo.days.length <= 6 ? geo.days : [geo.days[0], geo.days[geo.days.length - 1]]).map((d, i) => <g key={d} transform={`translate(0,${i * 18})`}><circle r="6" cx="6" cy="-4" fill={geo.days.length <= 6 ? DAY_COLORS[i % DAY_COLORS.length] : '#66728a'} /><text x="18" fontSize="12" fill="#3b475b">{d}{geo.days.length > 6 ? (i === 0 ? ' →' : ` (${geo.days.length} days)`) : ''}</text></g>)}
               </g>
               <text x={W - 10} y={H - 10} textAnchor="end" fontSize="11" fill="#66728a">N ↑</text>
             </svg>
