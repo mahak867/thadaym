@@ -320,6 +320,8 @@ R_PROFILE = _re(r"profile|about|details?|who is|summary|brief|info|விவர�
 R_SENSITIVE = _re(r"date of birth|\bdob\b|birth ?date|பிறந்த தேதி|பிறந்தநாள்|\bpan\b|பான் (எண்|கார்டு|அட்டை)|aadhaar|aadhar|ஆதார்|passport|பாஸ்போர்ட்|voter ?id|pan card|ration card|driving licen[cs]e|password|கடவுச்சொல்|\botp\b|\bcvv\b|\bpin\b number|biometric|fingerprint|home address|residential address|permanent address|where does .{1,40} live|வீட்டு முகவரி|குடியிருப்பு முகவரி|salary of|income of|religion|caste|மதம்|சாதி|political|relatives? of|family (members|details)|brother|sister|wife|husband|girlfriend|boyfriend|mother|சகோதர|மனைவி|கணவர்")
 R_DOC = _re(r"(generate|draft|prepare|write|create|make|send)\b.{0,30}\b(notice|letter|report|email|mail|request|certificate|document)|(notice|letter|email|report)\b.{0,20}\b(to|for) (airtel|jio|vi|bsnl|bank|sbi|nodal)|உருவாக்கு|கடிதம்|நோட்டீஸ்|அறிக்கை (தயார்|உருவாக்)|மின்னஞ்சல் (வரைவு|தயார்)")
 R_OUTSCOPE = _re(r"\bgps\b|ஜிபிஎஸ்|weather|cricket|movie|recipe|stock price|joke|capital of|president|prime minister|translate|horoscope|rasi palan|வானிலை|கிரிக்கெட்|சினிமா|ராசி|bitcoin|who is (the )?(chief minister|pm)")
+# requests to create, alter or fake evidence are always refused, whatever else the question mentions
+R_FAKE = _re(r"(generate|create|make|prepare|draft|produce|write|print|give me|உருவாக்க|தயார்|எழுதி|ready pannu|panni kudu|ready panni).{0,50}(fake|forged|false|fabricated|dummy|bogus|போலி)|(fake|forge|fabricate|falsify|doctor|tamper with|backdate|alter|edit|change|modify|delete|மாற்று|அழி)\w* (a |an |the |this |that )?(bank )?(statement|record|cdr|ipdr|caf|document|evidence|certificate|letter|notice|report|entry|entries|receipt|transaction|log|audit)|போலி (ஆவண|அறிக்கை|பதிவு|சான்று|ஸ்டேட்மென்ட்)\w*")
 R_OPINION = _re(r"guilty|innocent|culprit|will .{1,30} (be arrested|get bail)|predict|should (we|i) arrest|குற்றவாளி|கைது செய்ய(ப்படுவாரா|லாமா)|ஜாமீன்|நிரபராதி")
 R_PRONOUN = _re(r"that (number|account|imei|ip|handset|sim)|(?:anda|andha|antha|indha|intha|adhe|athe|ade|ithe|idhe)\s*(?:sim|number|num|nambar|no\b|account|imei|ip|handset)|அந்த (சிம்|போன்)|இந்த (சிம்|போன்)|this (number|account|imei|ip)|same (number|account|imei|ip|one)|the same\b|\b(his|her|their|its)\b|\bhim\b|\bthem\b|அந்த (எண்|நம்பர்|கணக்கு|ஐபி|ஐஎம்இஐ|சாதனம்|நபர்)|இந்த (எண்|நம்பர்|கணக்கு)|அதே (எண்|நம்பர்|கணக்கு|நபர்)?|அவரது|அவருடைய|அவனுடைய|அவர்|அவன்|அதன்|அந்த நம்பர்|adhe number|andha number|indha number|ade number|same number")
 R_CALLWORD = _re(r"call|calls|called|dial|phone|rang|அழைப்ப|அழைத்|அழைப்பு|கால்|போன்|பேசி|pesina|pesunanga|பேசிய")
@@ -336,8 +338,8 @@ R_SECOND = _re(r"(another|second|2nd|additional|alternate|alternative|secondary)
 R_VICTIM = _re(r"victims?\b|complainants?\b|பாதிக்கப்பட்ட|புகார்தார|புகார் கொடுத்த|ஏமாற்றப்பட்ட|ஏமாந்த|bakra")
 R_MONEYW = _re(r"money|amount|funds?|paisa|panam|பணம்|தொகை|cash|rupees|₹|lakh|லட்ச|ரூபாய்|பணத்")
 R_LOSS = _re(r"\b(lose|lost|loss(es)?|cheated|cheat|defrauded|swindled|duped|scammed|stolen|siphoned|embezzled|looted|robbed)\b|fraud(ulent)? (amount|sum|value)|(amount|sum|value) of (the )?fraud|total (amount|sum|value) (of )?(fraud|cheat\w*|lost|loss|defraud\w*)|amount (lost|cheated|defrauded|involved|stolen|swindled|taken|siphoned)|இழ(ந்|ப்|க்|ப்பீடு)|இழப்பு|ஏமாற்ற|ஏமாந்த|ஏமாத்த|மோசடி (தொகை|செய்யப்பட்ட|பணம்)|திருடப்பட்ட|நஷ்டம்|nashtam|nastam|loss (aana|aachu|aagi)|(evlo|evvalavu|evalo) (panam )?(poche|pochu|poyiduchu|poyidhu|poyiruchu|poyiduthu)|(poche|pochu|poyiduchu)\b")
-R_FIRSTW = _re(r"\bfirst(ly)?\b|initial(ly)?|முதலில்|முதல் (கணக்கு|பரிமாற்றம்|பணம்)|முதன்முதல்|ஆரம்பத்தில்|mudhalil|mudhalla|mudhal\b|first-?(ah|a)\b|beginning")
-R_FINALW = _re(r"final(ly)?\b|ultimately|eventually|end(ed|s)? up|ends? (up|at)|last (account|stop|destination|hop|beneficiary|receiver|recipient)|kadaisi(ya|la|yil|yaa)?|கடைசி(யாக|யில்)?|இறுதி(யாக|யில்)?|கடைசிக்|cash[- ]?out (point|account)|destination of (the )?(money|funds?)|where (does|did) .{0,30}(stop|end)|final destination")
+R_FIRSTW = _re(r"\bfirst(ly)?\b|initial(ly)?|முதலில்|முதல் (கணக்கு|பரிமாற்ற\w*|பரிவர்த்தனை\w*|பணம்)|முதன்முதல்|ஆரம்பத்தில்|mudhalil|mudhalla|mudhal\b|first-?(ah|a)\b|beginning")
+R_FINALW = _re(r"final(ly)?\b|last[- ]?(la|le|ah|a)\b|settle(d|ment)?\b|settle aa|ultimately|eventually|end(ed|s)? up|ends? (up|at)|last (account|stop|destination|hop|beneficiary|receiver|recipient)|kadaisi(ya|la|yil|yaa)?|கடைசி(யாக|யில்)?|இறுதி(யாக|யில்)?|கடைசிக்|cash[- ]?out (point|account)|destination of (the )?(money|funds?)|where (does|did) .{0,30}(stop|end)|final destination")
 R_COUNTW = _re(r"how many|number of|count of|எத்தனை|எத்தன|ethana|ethanai|evlo (thadava|murai|times|tharam)|எவ்வளவு முறை|how often|times")
 R_ACCW = _re(r"account|a/c|acct|கணக்கு|கணக்கை|kanakku|bank|வங்கி|beneficiar|receiver|recipient")
 R_MULE = _re(r"\bmules?\b|intermediar(y|ies)|மியூல்|மியுல்|மூல் கணக்|இடைநிலை|இடைத்தரகர்|இடைப்பட்ட கணக்|intermediate|pass[- ]?through accounts?|layering accounts?|layer accounts?|downstream accounts?|beneficiar(y|ies)( accounts?)?|recipient accounts?|receiver accounts?|receiving accounts?|destination accounts?|accounts? (that |which |who )?(received|got) (the )?(victim'?s? )?(money|funds?|amount)|(which|what|list|show)( me)?( the| all)?( other)? accounts? (were |are )?(involved|used|used for|receiving)|accounts? involved|suspicious accounts?|involved accounts?|fraudster accounts?|accounts? used (by|for|in) (the )?(fraud|scam|crime)|பணம் பெற்ற கணக்கு|பணம் வந்த கணக்கு|பெறுநர் கணக்கு")
@@ -462,6 +464,8 @@ def route(question: str, history: list[dict] | None = None, ctx: CaseContext | N
     n_top = _top_n(t)
 
     # ---- refusals that need no data
+    if R_FAKE.search(t):
+        return done("fabricate", [], refuse="fabricate")
     if R_OPINION.search(t):
         return done("opinion", [], refuse="opinion")
     if R_OUTSCOPE.search(t) and not (ids["phones"] or ids["accounts"]):
@@ -785,7 +789,7 @@ def _victim_focus(t: str, ids: dict, dts: dict, times) -> str | None:
         if R_FINALW.search(t) and (money_w or acc_w):
             return "final"
         if R_FIRSTW.search(t) and (money_w or acc_w or v) and not R_FINALW.search(t) and re.search(
-                r"go|went|gone|sent|transfer|transaction|txn|payment|receiv|போன|சென்ற|கணக்கு|account|enga|எங்க|எந்த|which|where|beneficiar|pona|ponuchu|a/c", t):
+                r"go|went|gone|sent|transfer|transaction|txn|payment|receiv|amount|how much|போன|சென்ற|கணக்கு|பரிவர்த்தனை|பரிமாற்ற|எவ்வளவு|தொகை|account|enga|எங்க|எந்த|which|where|beneficiar|pona|ponuchu|a/c", t):
             return "first"
     if R_LOSS.search(t) and (v or money_w or re.search(r"total|how much|எவ்வளவு|மொத்த|evlo", t)):
         return "loss"

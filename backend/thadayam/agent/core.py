@@ -247,7 +247,7 @@ def answer(conn, case_id: int, user: dict | None, question: str, llm: LLMClient 
     info, mode, fallback = rules_info, "template", False
     out: dict | None = None
 
-    if llm.active and plan.refuse not in ("sensitive", "document", "opinion") and not plan.clarify and not plan.entities.get("sensitive_caf") \
+    if llm.active and plan.refuse not in ("sensitive", "document", "opinion", "fabricate") and not plan.clarify and not plan.entities.get("sensitive_caf") \
             and plan.intent not in ("next_steps", "legal", "case_summary"):
         try:
             if llm.available():
@@ -264,6 +264,8 @@ def answer(conn, case_id: int, user: dict | None, question: str, llm: LLMClient 
             fallback = True
     if out is None:
         out = template_answer(conn, case_id, plan, alang, question)
+        if plan.intent == "current_location" and not re.search(r"last (known|seen|recorded)|கடைசியாக|kadaisiya", question, re.I):
+            out["refused"] = True  # declines the live location; the last historic tower is context, not an answer
         out["verification"] = verify(out["text"], out["results"], extra)
     ver = out["verification"]
     model = {**info, "mode": mode, "fallback": fallback, "configured_backend": llm.backend}

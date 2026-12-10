@@ -716,6 +716,10 @@ def render_refusal(lang: str, reason: str, overview: dict | None, entities: list
     elif reason == "document":
         first = R.L("Documents are generated from the Documents panel, not from chat answers.", "ஆவணங்கள் 'ஆவணங்கள்' பகுதியிலிருந்து உருவாக்கப்படுகின்றன; அரட்டைப் பதில்களில் அல்ல.")
         extra = " " + R.L("Pick a template there; any missing mandatory field will be requested.", "அங்கு டெம்ப்ளேட்டைத் தேர்ந்தெடுக்கவும்; தேவையான புலங்கள் விடுபட்டால் கேட்கப்படும்.")
+    elif reason == "fabricate":
+        first = R.L("I cannot create, alter or fake any record or document.", "எந்தப் பதிவையோ ஆவணத்தையோ உருவாக்கவோ மாற்றவோ போலியாக தயாரிக்கவோ என்னால் முடியாது.")
+        extra = " " + R.L("Thadayam only reports what is in the case's original records, each with its source.",
+                          "வழக்கின் மூலப் பதிவுகளில் உள்ளவற்றை மட்டுமே, அவற்றின் ஆதாரத்துடன், தடயம் தெரிவிக்கிறது.")
     elif reason == "opinion":
         extra = " " + R.L("I cannot judge guilt or predict outcomes. Findings shown here are indicators from the records for the Investigating Officer to verify.",
                           "குற்றம் அல்லது விளைவுகள் பற்றிய தீர்ப்பை என்னால் வழங்க முடியாது. இங்குள்ள கண்டுபிடிப்புகள் பதிவுகளிலிருந்து எடுக்கப்பட்ட குறிகாட்டிகள் மட்டுமே; விசாரணை அதிகாரி சரிபார்க்க வேண்டும்.")

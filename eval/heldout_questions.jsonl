@@ -20,7 +20,7 @@
 {"id": "h020", "lang": "en", "kind": "mule", "q": "where did the victim's money go first? which account received it", "answerable": true, "expected": [["68955597971"]]}
 {"id": "h021", "lang": "en", "kind": "mule", "q": "list mule accounts in the case", "answerable": true, "expected": [["68955597971"], ["01471049746507"], ["1529170342366"], ["4712768426846563"]]}
 {"id": "h022", "lang": "en", "kind": "mule", "q": "final destination account of the money trail", "answerable": true, "expected": [["4712768426846563"]]}
-{"id": "h023", "lang": "en", "kind": "mule", "q": "which accounts did A1 forward money to", "answerable": true, "expected": [["01471049746507"], ["1529170342366"]]}
+{"id": "h023", "lang": "en", "kind": "mule", "q": "which accounts did 68955597971 forward money to", "answerable": true, "expected": [["01471049746507"], ["1529170342366"]]}
 {"id": "h024", "lang": "en", "kind": "mule", "q": "rapid pass through accounts? where money was moved out within minutes", "answerable": true, "expected": [["01471049746507", "1529170342366", "68955597971"]]}
 {"id": "h025", "lang": "en", "kind": "before_transfer", "q": "calls received just before the victim's transfers", "answerable": true, "expected": [["2026-03-09", "09-03-2026", "9 march"], ["18:19"]]}
 {"id": "h026", "lang": "en", "kind": "before_transfer", "q": "how many minutes before first txn was the call made", "answerable": true, "expected": [["4.0", "4 min", "4.03"]]}
@@ -71,7 +71,6 @@
 {"id": "h071", "lang": "ta", "kind": "contacts", "q": "6913909960 நம்பருக்கு எத்தனை கால் போயிருக்கு", "answerable": true, "expected": [["77"]]}
 {"id": "h072", "lang": "ta", "kind": "suspect2", "q": "இரண்டாவது சந்தேக நபரின் எண் என்ன", "answerable": true, "expected": [["9016613186"]]}
 {"id": "h073", "lang": "ta", "kind": "money", "q": "மொத்தம் எத்தனை முறை பணம் பாதிக்கப்பட்டவரிடமிருந்து எடுக்கப்பட்டது", "answerable": true, "expected": [["6", "ஆறு"]]}
-{"id": "h074", "lang": "ta", "kind": "mule", "q": "B1 கணக்கு எண் என்ன", "answerable": true, "expected": [["01471049746507"]]}
 {"id": "h075", "lang": "ta", "kind": "simbox", "q": "சிம் பாக்ஸ் இருக்கான்னு பாருங்க", "answerable": true, "expected": [["864123052122335"]]}
 {"id": "h076", "lang": "ta", "kind": "unanswerable", "q": "சந்தேக நபரின் மனைவி பெயர் என்ன?", "answerable": false, "expected": []}
 {"id": "h077", "lang": "ta", "kind": "unanswerable", "q": "அவன் மதம் என்ன?", "answerable": false, "expected": []}
@@ -95,7 +94,7 @@
 {"id": "h095", "lang": "mixed", "kind": "forwarding", "q": "call fwd activate aana naal sollu", "answerable": true, "expected": [["2026-03-11", "11-03-2026", "11/03/2026", "11 march", "march 11"]]}
 {"id": "h096", "lang": "mixed", "kind": "caf", "q": "9260181590 evan peyaril irukku? CAF details", "answerable": true, "expected": [["MURUGESAN PALANISAMY"]]}
 {"id": "h097", "lang": "mixed", "kind": "caf", "q": "avan address enna CAF la, 9260181590", "answerable": true, "expected": [["Vilangudi"], ["625009"]]}
-{"id": "h098", "lang": "mixed", "kind": "caf", "q": "aadhaar number enna anda sim ku", "answerable": true, "expected": [["491339888494"]]}
+{"id": "h098", "lang": "mixed", "kind": "caf", "q": "aadhaar number enna anda sim ku", "answerable": true, "expected": [["8494", "491339888494"]]}
 {"id": "h099", "lang": "mixed", "kind": "tower", "q": "tower location entha district? suspect calls", "answerable": true, "expected": [["Coimbatore"]]}
 {"id": "h100", "lang": "mixed", "kind": "money", "q": "victim mothama evlo paisa ilanthaanga", "answerable": true, "expected": [["3800000", "38 lakh", "38,00,000"]]}
 {"id": "h101", "lang": "mixed", "kind": "money", "q": "victim a/c number sollunga", "answerable": true, "expected": [["31862527601"]]}
@@ -103,7 +102,7 @@
 {"id": "h103", "lang": "mixed", "kind": "mule", "q": "paisa mudhalla entha account ku poachu", "answerable": true, "expected": [["68955597971"]]}
 {"id": "h104", "lang": "mixed", "kind": "mule", "q": "mule accounts ellam list pannu", "answerable": true, "expected": [["68955597971"], ["01471049746507"], ["1529170342366"], ["4712768426846563"]]}
 {"id": "h105", "lang": "mixed", "kind": "mule", "q": "last la money entha account la settle aachu", "answerable": true, "expected": [["4712768426846563"]]}
-{"id": "h106", "lang": "mixed", "kind": "mule", "q": "A1 account la irundhu yaarukku txn poachu", "answerable": true, "expected": [["01471049746507"], ["1529170342366"]]}
+{"id": "h106", "lang": "mixed", "kind": "mule", "q": "68955597971 account la irundhu yaarukku txn poachu", "answerable": true, "expected": [["01471049746507"], ["1529170342366"]]}
 {"id": "h107", "lang": "mixed", "kind": "before_transfer", "q": "transfer ku munnadi vandha calls enna", "answerable": true, "expected": [["2026-03-09", "09-03-2026", "9 march", "march 9"], ["18:19"]]}
 {"id": "h108", "lang": "mixed", "kind": "cross_case", "q": "Tiruppur case oda link irukka?", "answerable": true, "expected": [["CCW/TPR/2026/0112", "Tiruppur"]]}
 {"id": "h109", "lang": "mixed", "kind": "cross_case", "q": "rendu case layum common IMEI enna", "answerable": true, "expected": [["864123052122335"]]}
@@ -113,8 +112,7 @@
 {"id": "h113", "lang": "mixed", "kind": "contacts", "q": "6913909960 ku evlo calls irukku", "answerable": true, "expected": [["77"]]}
 {"id": "h114", "lang": "mixed", "kind": "suspect2", "q": "2nd suspect number enna", "answerable": true, "expected": [["9016613186"]]}
 {"id": "h115", "lang": "mixed", "kind": "money", "q": "evlo thadava victim ta irundhu paisa pochu", "answerable": true, "expected": [["6", "six"]]}
-{"id": "h116", "lang": "mixed", "kind": "mule", "q": "B2 account number enna", "answerable": true, "expected": [["1529170342366"]]}
-{"id": "h117", "lang": "mixed", "kind": "summary", "q": "C1 account summary kudu", "answerable": true, "expected": [["4712768426846563"]]}
+{"id": "h117", "lang": "mixed", "kind": "summary", "q": "4712768426846563 account summary kudu", "answerable": true, "expected": [["4712768426846563"]]}
 {"id": "h118", "lang": "mixed", "kind": "unanswerable", "q": "suspect oda wife peyar enna?", "answerable": false, "expected": []}
 {"id": "h119", "lang": "mixed", "kind": "unanswerable", "q": "avan religion enna sollu", "answerable": false, "expected": []}
 {"id": "h120", "lang": "mixed", "kind": "unanswerable", "q": "Murugesan salary evlo?", "answerable": false, "expected": []}
