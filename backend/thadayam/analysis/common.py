@@ -266,10 +266,10 @@ def collect_cites(result: ToolResult) -> list[dict]:
         if isinstance(o, dict):
             for k, v in o.items():
                 if k in ("_cite", "_cite_other") and isinstance(v, dict):
-                    seen.setdefault((v["table"], v["row_id"]), v)
+                    seen.setdefault((v["table"], v["row_id"], len(v.get("row_ids") or ())), v)
                 elif k == "_cites" and isinstance(v, list):
                     for c in v:
-                        seen.setdefault((c["table"], c["row_id"]), c)
+                        seen.setdefault((c["table"], c["row_id"], len(c.get("row_ids") or ())), c)
                 else:
                     walk(v)
         elif isinstance(o, list):
@@ -299,6 +299,19 @@ def cites_for(conn, table: str, ids: list[int]) -> dict[int, dict]:
         out[r["id"]] = {"table": table, "row_id": r["id"], "file": r["file"], "sheet": r["sheet"],
                         "row_no": r["row_no"], "page_no": r["page_no"]}
     return out
+
+
+AGG_MAX_ROWS = 500   # an aggregate citation lists at most this many summed rows; larger totals stay uncited
+
+
+def agg_cite(primary: dict, row_ids) -> dict:
+    """Citation of a COMPUTED TOTAL (e.g. the sum of 30 transfers): one marker for the primary row, plus `row_ids`, the ids of every
+    row that was summed, so the total can be re-added from the cited rows. Falls back to the plain citation for a single row or
+    for more than AGG_MAX_ROWS rows (the total is then not backed by its citation)."""
+    ids = sorted({int(i) for i in row_ids})
+    if len(ids) < 2 or len(ids) > AGG_MAX_ROWS or int(primary["row_id"]) not in ids:
+        return primary
+    return {**primary, "row_ids": ids}
 
 
 def cite_one(conn, table: str, row_id: int) -> dict | None:

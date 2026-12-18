@@ -137,6 +137,7 @@ const D = {
   chat_error: ['பதிலைப் பெற முடியவில்லை', 'Could not get an answer'],
   // source drawer
   source_row: ['மூல வரிசை', 'Source row'],
+  aggregate_rows: ['இந்த மொத்தம் {n} வங்கி வரிசைகளின் கூட்டுத்தொகை — ஒவ்வொன்றையும் பார்க்கக் கிளிக் செய்யவும்', 'This total adds up {n} bank rows. Click any row to view it.'],
   source_file: ['மூலக் கோப்பு', 'Source file'],
   table: ['அட்டவணை', 'Table'],
   fields: ['புலங்கள்', 'Fields'],

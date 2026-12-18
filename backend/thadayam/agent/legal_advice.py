@@ -95,17 +95,18 @@ def legal(conn, case_id: int, question: str = "") -> dict:
     desc = (conn.execute("SELECT description FROM cases WHERE id=%s", (case_id,)).fetchone() or {}).get("description") or ""
     mt = call_tool(conn, case_id, "money_trail", {})
     if mt["rows"] or re.search(r"fraud|scam|cheat|invest|ponzi|மோசடி", desc.lower() + " " + q):
-        c = [mt["rows"][0]["_cite"]] if mt["rows"] else []
         s = mt["summary"]
+        c = [s["_cite_first_layer"]] if mt["rows"] and s.get("_cite_first_layer") else []   # the transfers that add up to the amount stated
         flag("cheating", "Money was obtained from the victim under a fraud/cheating complaint" + (f" (₹{inr(s['first_layer_total'])} left the victim account)." if mt["rows"] else "."),
              "மோசடி/ஏமாற்று புகாரின் கீழ் பாதிக்கப்பட்டவரிடமிருந்து பணம் பெறப்பட்டுள்ளது" + (f" (பாதிக்கப்பட்டவர் கணக்கிலிருந்து ₹{inr(s['first_layer_total'])} வெளியேறியது)." if mt["rows"] else "."), c, [s.get("first_layer_total")] if mt["rows"] else [])
     if mt["rows"] and mt["summary"]["layers"] >= 2:
         s = mt["summary"]
-        flag("laundering", f"Funds moved through {s['accounts']} accounts in {s['layers']} layers (mule-account pattern).",
-             f"நிதி {s['accounts']} கணக்குகள் வழியாக {s['layers']} அடுக்குகளில் நகர்ந்துள்ளது (மியூல் கணக்கு முறை).", [mt["rows"][-1]["_cite"]], [s["accounts"], s["layers"]])
-        flag("freeze", "Mule accounts may still hold proceeds that can be frozen/seized.", "மியூல் கணக்குகளில் இன்னும் உள்ள பணத்தை முடக்க/பறிமுதல் செய்ய வாய்ப்பு உள்ளது.", [mt["rows"][0]["_cite"]], [])
+        root = s["roots"][0]   # the account the trail starts from: it is in the cited first transfer row
+        flag("laundering", f"Funds moved from account {root} through {s['accounts']} accounts in {s['layers']} layers (mule-account pattern).",
+             f"நிதி கணக்கு {root}-இலிருந்து {s['accounts']} கணக்குகள் வழியாக {s['layers']} அடுக்குகளில் நகர்ந்துள்ளது (மியூல் கணக்கு முறை).", [mt["rows"][0]["_cite"]], [root, s["accounts"], s["layers"]])
+        flag("freeze", "Mule accounts may still hold proceeds that can be frozen/seized.", "மியூல் கணக்குகளில் இன்னும் உள்ள பணத்தை முடக்க/பறிமுதல் செய்ய வாய்ப்பு உள்ளது.", [], [])
         if s["accounts"] >= 3:
-            flag("conspiracy", f"{s['accounts']} accounts are involved in the chain, suggesting more than one participant.", f"{s['accounts']} கணக்குகள் சங்கிலியில் உள்ளன; ஒன்றுக்கு மேற்பட்டோர் ஈடுபட்டிருக்கலாம்.", [mt["rows"][0]["_cite"]], [s["accounts"]])
+            flag("conspiracy", f"{s['accounts']} accounts are involved in the chain from account {root}, suggesting more than one participant.", f"கணக்கு {root}-இலிருந்து தொடங்கும் சங்கிலியில் {s['accounts']} கணக்குகள் உள்ளன; ஒன்றுக்கு மேற்பட்டோர் ஈடுபட்டிருக்கலாம்.", [mt["rows"][0]["_cite"]], [root, s["accounts"]])
     if re.search(r"personat|impersonat|pretend|posed as|fake (id|identity|profile)|ஆள்மாறாட்ட", q + " " + desc.lower()):
         flag("personation", "The question/case description refers to personation.", "கேள்வி/வழக்கு விவரம் ஆள்மாறாட்டத்தைக் குறிப்பிடுகிறது.", [], [])
         flag("identity", "Identity misuse is alleged.", "அடையாளத் தவறான பயன்பாடு குற்றஞ்சாட்டப்படுகிறது.", [], [])
@@ -124,9 +125,10 @@ def legal(conn, case_id: int, question: str = "") -> dict:
 
     cm = call_tool(conn, case_id, "cross_case_matches", {})
     if cm["rows"] and "laundering" in flags:
-        flag("organised", f"{cm['summary']['matches']} identifiers are shared with other case(s) ({', '.join(cm['summary']['other_cases'])}), pointing to a repeat or organised network.",
-             f"{cm['summary']['matches']} அடையாளங்காட்டிகள் பிற வழக்கு(களுடன்) ({', '.join(cm['summary']['other_cases'])}) பகிரப்படுகின்றன; இது தொடர் அல்லது ஒருங்கிணைந்த வலையமைப்பைக் குறிக்கிறது.",
-             [cm["rows"][0]["_cite"], cm["rows"][0]["_cite_other"]], [cm["summary"]["matches"], cm["summary"]["other_cases"]])
+        ex = cm["rows"][0]   # the shared identifier named in the text is in both cited rows (this case and the other case)
+        flag("organised", f"{cm['summary']['matches']} identifiers are shared with other case(s) ({', '.join(cm['summary']['other_cases'])}), e.g. {ex['kind']} {ex['value']}, pointing to a repeat or organised network.",
+             f"{cm['summary']['matches']} அடையாளங்காட்டிகள் பிற வழக்கு(களுடன்) ({', '.join(cm['summary']['other_cases'])}) பகிரப்படுகின்றன, எ.கா. {ex['kind']} {ex['value']}; இது தொடர் அல்லது ஒருங்கிணைந்த வலையமைப்பைக் குறிக்கிறது.",
+             [ex["_cite"], ex["_cite_other"]], [cm["summary"]["matches"], cm["summary"]["other_cases"], ex["value"]])
 
     provs, source = load_provisions()
     chosen = []

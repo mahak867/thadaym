@@ -4,7 +4,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from ..analysis import call_tool
-from ..analysis.common import cites_for, collect_facts, inr, setting_int
+from ..analysis.common import agg_cite, cites_for, collect_facts, inr, setting_int
 
 MOBILE = "^[6-9][0-9]{9}$"
 
@@ -47,17 +47,17 @@ def suggestions(conn, case_id: int) -> list[dict]:
                              [s["_cite"]] + ([share["_cite"]] if share else []), [td["facts"]]))
     # 3. money sent to accounts without a statement
     thr = setting_int(conn, "trail_min_amount", 10000)
-    rows = conn.execute("""SELECT t.counterparty AS acct, sum(t.debit) AS total, count(*) AS n, min(t.id) AS tid, count(DISTINCT t.account_no) AS srcs
+    rows = conn.execute("""SELECT t.counterparty AS acct, sum(t.debit) AS total, count(*) AS n, min(t.id) AS tid, array_agg(t.id ORDER BY t.txn_ts, t.id) AS ids, count(DISTINCT t.account_no) AS srcs
             FROM bank_txn t WHERE t.case_id=%s AND t.debit>0 AND t.counterparty ~ '^[0-9]{9,18}$'
               AND t.counterparty NOT IN (SELECT DISTINCT account_no FROM bank_txn WHERE case_id=%s)
             GROUP BY 1 HAVING sum(t.debit) >= %s ORDER BY total DESC, acct LIMIT 5""", (case_id, case_id, thr)).fetchall()
-    cs = cites_for(conn, "bank_txn", [r["tid"] for r in rows])
+    cs = cites_for(conn, "bank_txn", [r["ids"][0] for r in rows])
     for r in rows:
         amt = "₹" + inr(r["total"])
         out.append(_item("trace_account", f"Trace account {r['acct']} and obtain its statement from the bank.", f"கணக்கு {r['acct']}-ஐ கண்டறிந்து அதன் வங்கி அறிக்கையை வங்கியிடம் இருந்து பெறவும்.",
                          f"{amt} was transferred to account {r['acct']} in {r['n']} transactions, and the case has no statement for it.",
                          f"கணக்கு {r['acct']}-க்கு {r['n']} பரிவர்த்தனைகளில் {amt} அனுப்பப்பட்டுள்ளது; இதற்கான வங்கி அறிக்கை வழக்கில் இல்லை.",
-                         [cs[r["tid"]]], [r["acct"], r["n"], Decimal(r["total"])]))
+                         [agg_cite(cs[r["ids"][0]], r["ids"])], [r["acct"], r["n"], Decimal(r["total"])]))   # the total is the sum of these rows
     # 4. SIM box
     sb = call_tool(conn, case_id, "sims_on_imei", {})
     for r in sb["rows"]:
@@ -74,7 +74,7 @@ def suggestions(conn, case_id: int) -> list[dict]:
         what = ", ".join(f"{r['kind']} {r['value']}" for r in rs)
         out.append(_item("coordinate_case", f"Coordinate with case {crime} ({rs[0]['other_station']}, {rs[0]['other_district']}).", f"வழக்கு {crime} ({rs[0]['other_station']}, {rs[0]['other_district']}) உடன் ஒருங்கிணைக்கவும்.",
                          f"This case shares {len(rs)} identifier(s) with case {crime}: {what}.", f"இந்த வழக்கு வழக்கு {crime} உடன் {len(rs)} அடையாளங்காட்டி(களை) பகிர்கிறது: {what}.",
-                         [c for r in rs for c in (r["_cite"], r["_cite_other"])], [crime, len(rs), [r["value"] for r in rs]]))
+                         [r["_cite"] for r in rs[:6]], [crime, len(rs), [r["value"] for r in rs]]))   # one row per shared value
     # 6. forwarded-to numbers without CDR
     fw = call_tool(conn, case_id, "call_forwarding", {})
     have = {r["target_no"] for r in conn.execute("SELECT DISTINCT target_no FROM cdr WHERE case_id=%s", (case_id,)).fetchall()}
@@ -96,7 +96,7 @@ def suggestions(conn, case_id: int) -> list[dict]:
                         f"Many SIMs registered far from where they are used can indicate SIMs obtained on borrowed or forged KYC.",
                         f"{len(nums)} எண்களுக்கு, CAF முகவரி மாவட்டம் அவற்றின் பெரும்பாலான டவர் பதிவுகள் உள்ள மாவட்டத்திலிருந்து வேறுபடுகிறது. "
                         f"பயன்படுத்தப்படும் இடத்திலிருந்து தொலைவில் பதிவு செய்யப்பட்ட பல சிம்கள், கடன் வாங்கிய அல்லது போலி KYC-யில் பெறப்பட்டவையாக இருக்கலாம்.",
-                        [c for o in caf for c in o["citations"]], [len(nums), nums, max(len(nums) - 6, 0)])
+                        [o["citations"][0] for o in caf[:6]], [len(nums), nums, max(len(nums) - 6, 0)])   # the CAF row of each number named in the text
         grouped["facts"] = sorted(set(grouped["facts"]) | {f for o in caf for f in o["facts"]}) if isinstance(grouped["facts"], list) else grouped["facts"]
         out = [o for o in out if o["kind"] != "verify_caf"] + [grouped]
     rank = {"request_imei_cdr": 0, "coordinate_case": 1, "trace_account": 2, "request_cdr": 3, "verify_caf": 4}

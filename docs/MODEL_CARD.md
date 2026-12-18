@@ -92,10 +92,12 @@ Runner: `eval/run_eval.py`. The numbers below are for rules mode on the syntheti
 | Generated from case facts (`eval/questions.jsonl`) | 383 (312 answerable, 71 not) | 100% | 100% | 0% | 100 / 100 / 100% |
 | Held-out, written without access to the code (`eval/heldout_questions.jsonl`), before router fixes | 126 (98 / 28) | 61.2% | 92.9% | 1.6% | 54.8 / 73.5 / 54.5% |
 | Held-out v2, 152 fresh questions written without access to the code or earlier sets (`eval/heldout_v2_questions.jsonl`), after router fixes | 152 (117 / 35) | 76.1% | 85.7% | 2.6% | 74.4 / 74.4 / 79.5% |
+| Held-out v2 re-run after fixing its failure causes (no longer independent, shown for transparency) | 152 | 93.2% | 100% | 0% | |
 
 - **Accuracy:** the answer contains every expected value, and the verifier passes.
 - **Correct refusal:** an unanswerable question is refused, and an answerable one is not.
 - **Fabrication rate:** the share of answers that state a value not in the records, or that answer something unanswerable.
+- **Citation correctness / answers fully cited** (generated set 100% of 2,626 citations and 99.0% of answers; held-out v2 100% of 617 and 99.1%; before the citation work, 98.8% / 17.0% and 89.5% / 30.7%): a citation counts when its row exists in the case, matches the file, sheet and row, and contains a phone, account, IMEI, IP, date, time, amount or reference of the line that carries its marker (or the line quotes a text value of the row verbatim: 0.2% / 2.3% of citations rest on this alone). An answer is fully cited when every such literal in it is found in the rows it cites. The only literals accepted without a row are (1) echoed query parameters (the time window or amount floor asked or applied), (2) a masked ID whose last 4 digits match a cited CAF row, and (3) a computed total that equals the sum of the amounts of the bank rows cited on its line: a total carries one aggregate citation (`row_ids` lists every row added up, all of them verified to belong to the case), so a sum can never be backed by rows that do not add up. The 3 remaining generated answers (and 1 held-out) are the rapid credit-to-debit totals, which are a matching of credits to debits and not a sum of rows, so they stay uncited and unbacked.
 - **Latency:** median 12 ms, 95th percentile 25 ms per answer in rules mode.
 
 We report the generated set's score, which is optimistic because the router was built alongside those templates, together with the held-out set, which shows how officers' real phrasing is handled. Both are published, and neither is reported alone.

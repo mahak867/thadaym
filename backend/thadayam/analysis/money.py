@@ -6,8 +6,10 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from .common import (P_ACCOUNT, P_DATE, P_LIMIT, P_NUMBER, cites_for, human_duration, make_result, money, norm_phone, q,
+from .common import (P_ACCOUNT, agg_cite, P_DATE, P_LIMIT, P_NUMBER, cites_for, human_duration, make_result, money, norm_phone, q,
                      setting_int, to_date, tool, ts_str)
+
+from .common import AGG_MAX_ROWS  # noqa: E402
 
 BFROM = "FROM bank_txn t JOIN evidence_files f ON f.id=t.file_id"
 MODES_CASH = ("ATM", "CASH")
@@ -28,6 +30,22 @@ def _txn_row(r: dict) -> dict:
     return {"ts": ts_str(r["txn_ts"]), "account": r["account_no"], "bank": r["bank"],
             "direction": "credit" if cr else "debit", "amount": money(r["credit"] if cr else r["debit"]),
             "counterparty": r["counterparty"], "mode": r["mode"], "ref": r["utr_or_ref"], "_cite": _cite(r)}
+
+
+def _agg_of(conn, where: str, params: list) -> dict | None:
+    """Aggregate citation of every bank row matching `where` (the rows a stated total adds up); its primary row is the first by time."""
+    rs = q(conn, f"SELECT t.*, f.rel_path AS _file {BFROM} WHERE {where} ORDER BY t.txn_ts, t.id LIMIT %s", params + [AGG_MAX_ROWS + 1])
+    if not rs:
+        return None
+    return agg_cite(_cite(rs[0]), [r["id"] for r in rs]) if len(rs) <= AGG_MAX_ROWS else _cite(rs[0])
+
+
+def _agg_edges(es: list[dict]) -> dict | None:
+    """Aggregate citation of trail edges (money_trail output rows): the transfers a stated total adds up, first by time as primary."""
+    if not es:
+        return None
+    es = sorted(es, key=lambda e: (e["ts"], e["_cite"]["row_id"]))
+    return agg_cite(es[0]["_cite"], [e["_cite"]["row_id"] for e in es])
 
 
 def _dt(v: Any, end_of_day: bool = False) -> datetime | None:
@@ -60,24 +78,29 @@ def account_summary(conn, case_id, account, limit=10, **_):
                 min(id) AS tid, min(txn_ts) AS a, max(txn_ts) AS b FROM bank_txn WHERE case_id=%s AND account_no=%s AND counterparty IS NOT NULL
                 GROUP BY 1 ORDER BY (coalesce(sum(credit),0)+coalesce(sum(debit),0)) DESC, counterparty LIMIT %s""",
                 (case_id, account, int(limit or 10)))
-        cs = cites_for(conn, "bank_txn", [r["tid"] for r in res])
+        # received / sent per counterparty are sums: each line cites the rows added up (`_agg_of`)
         rows = [{"counterparty": r["counterparty"], "txns": r["n"], "received": money(r["cr"]), "sent": money(r["db"]),
-                 "first_ts": ts_str(r["a"]), "last_ts": ts_str(r["b"]), "_cite": cs[r["tid"]]} for r in res]
+                 "first_ts": ts_str(r["a"]), "last_ts": ts_str(r["b"]),
+                 "_cite": _agg_of(conn, "t.case_id=%s AND t.account_no=%s AND t.counterparty=%s", [case_id, account, r["counterparty"]])} for r in res]
         summary = {"found": True, "has_statement": True, "bank": agg["bank"], "holder": agg["holder"],
                    "txn_count": agg["n"], "total_credit": money(agg["cr"]), "total_debit": money(agg["db"]),
                    "first_ts": ts_str(agg["a"]), "last_ts": ts_str(agg["b"]), "shown": len(rows)}
         if last:
             summary["closing_balance"] = money(last[0]["balance"])
+        # total credits / debits, period and closing balance: one aggregate citation over every row of the account
+        summary["_cite"] = _agg_of(conn, "t.case_id=%s AND t.account_no=%s", [case_id, account])
         return make_result("account_summary", p, summary, rows)
     res = q(conn, """SELECT account_no, max(bank) AS bank, count(*) AS n, coalesce(sum(debit),0) AS paid_in, coalesce(sum(credit),0) AS paid_out,
             min(id) AS tid, min(txn_ts) AS a, max(txn_ts) AS b FROM bank_txn WHERE case_id=%s AND counterparty=%s
             GROUP BY 1 ORDER BY paid_in DESC, account_no LIMIT %s""", (case_id, account, int(limit or 10)))
-    cs = cites_for(conn, "bank_txn", [r["tid"] for r in res])
     rows = [{"counterparty": r["account_no"], "txns": r["n"], "received": money(r["paid_in"]), "sent": money(r["paid_out"]),
-             "first_ts": ts_str(r["a"]), "last_ts": ts_str(r["b"]), "_cite": cs[r["tid"]]} for r in res]
+             "first_ts": ts_str(r["a"]), "last_ts": ts_str(r["b"]),
+             "_cite": _agg_of(conn, "t.case_id=%s AND t.account_no=%s AND t.counterparty=%s", [case_id, r["account_no"], account])} for r in res]
     summary = {"found": bool(rows), "has_statement": False, "txn_count": sum(r["txns"] for r in rows),
                "total_received": money(sum(Decimal(r["received"]) for r in rows)),
                "total_sent": money(sum(Decimal(r["sent"]) for r in rows)), "shown": len(rows)}
+    if rows:
+        summary["_cite"] = _agg_of(conn, "t.case_id=%s AND t.counterparty=%s", [case_id, account])
     return make_result("account_summary", p, summary, rows)
 
 
@@ -142,6 +165,15 @@ def txn_search(conn, case_id, account=None, counterparty=None, direction=None, m
     rows = [_txn_row(r) for r in res]
     summary = {"found": agg["n"] > 0, "total_txns": agg["n"], "total_credit": money(agg["cr"]), "total_debit": money(agg["db"]),
                "first_ts": ts_str(agg["a"]), "last_ts": ts_str(agg["b"]), "shown": len(rows)}
+    if agg["n"] and not extremum:
+        # the rows that hold the stated first / last time, and one citation of the total listing every row that was added up
+        ends = [q(conn, f"SELECT t.*, f.rel_path AS _file {BFROM} WHERE {w} ORDER BY t.txn_ts {o}, t.id {o} LIMIT 1", params)[0] for o in ("", "DESC")]
+        c_first, c_last = _cite(ends[0]), _cite(ends[1])
+        ids = [r["id"] for r in q(conn, f"SELECT t.id {BFROM} WHERE {w} ORDER BY t.txn_ts, t.id LIMIT %s", params + [AGG_MAX_ROWS + 1])]
+        c_total = agg_cite(c_first, ids) if len(ids) <= AGG_MAX_ROWS else c_first
+        # one aggregate citation (its row_ids include the first and the last row) backs total, first and last time; beyond the cap
+        # the total is not citable and the first / last rows are cited on their own
+        summary["_cites"] = [c_total] if c_total.get("row_ids") else [c_first, c_last]
     if extremum and rows:
         summary["extreme_amount"] = rows[0]["amount"]
     if transfers_only:
@@ -210,8 +242,20 @@ def rapid_credit_debit(conn, case_id, account=None, minutes=None, min_amount=Non
         g["moved"] += Decimal(x["amount_moved"])
         if x["minutes_after_credit"] is not None:
             g["fastest"] = x["minutes_after_credit"] if g["fastest"] is None else min(g["fastest"], x["minutes_after_credit"])
-    summary["by_account"] = [{"account": g["account"], "pairs": g["pairs"], "total_moved": money(g["moved"]), "fastest_minutes": g["fastest"]}
+    # "moved" = amount of the debits that left within the window: when every such debit was matched in full, it is the sum of the debit rows,
+    # so the total and each account's total cite the debit rows behind them (a partly matched debit leaves the total uncited)
+    def debit_agg(ps: list[dict]) -> dict | None:
+        ds = {x["_cites"][1]["row_id"]: x["_cites"][1] for x in ps}
+        whole = {x["_cites"][1]["row_id"]: Decimal(x["debit_amount"]) for x in ps}
+        if not ds or sum(whole.values()) != sum(Decimal(x["amount_moved"]) for x in ps):
+            return None   # the total is a credit-to-debit matching (partly matched debits): no set of rows adds up to it, so it stays uncited
+        first = min(ds.values(), key=lambda c: c["row_id"])
+        return agg_cite(first, list(ds))
+    summary["by_account"] = [{"account": g["account"], "pairs": g["pairs"], "total_moved": money(g["moved"]), "fastest_minutes": g["fastest"],
+                              "_cite": debit_agg([x for x in pairs if x["account"] == g["account"]])}
                              for g in sorted(per.values(), key=lambda g: (-g["moved"], g["account"]))][:8]
+    if pairs:
+        summary["_cite"] = debit_agg(pairs)
     if mins:
         summary["fastest_minutes"], summary["slowest_minutes"] = min(mins), max(mins)
         summary["fastest"], summary["slowest"] = human_duration(min(mins)), human_duration(max(mins))
@@ -248,6 +292,8 @@ def round_amounts(conn, case_id, account=None, multiple=1000, min_amount=10000, 
                "repeated_amounts": [{"amount": money(r["a"]), "times": r["n"]} for r in freq]}
     if account and not agg["n"]:
         summary["entity_known"] = _acct_known(conn, case_id, p["account"])
+    if agg["n"]:
+        summary["_cite"] = _agg_of(conn, w, params)   # the total is the sum of these rows; the repeated amounts are among them
     return make_result("round_amounts", p, summary, rows)
 
 
@@ -444,11 +490,14 @@ def money_trail_tool(conn, case_id, account=None, start_ts=None, min_amount=None
     groups: dict[tuple, list] = {}
     for e in edges:
         groups.setdefault((e["layer"], e["from"], e["to"]), []).append(e)
+    summary["_cite_first_layer"] = _agg_edges([e for e in edges if e["layer"] == 1 and not str(e["to"]).startswith("CASH-OUT:")])
+    summary["_cite_cash"] = _agg_edges([e for e in edges if e["layer"] == 1 and str(e["to"]).startswith("CASH-OUT:")])
+    summary["_cites"] = [c for c in (summary["_cite_first_layer"], summary["_cite_cash"]) if c]
     summary["hops"] = []
     for (layer, a, b), es in sorted(groups.items(), key=lambda kv: (kv[0][0], kv[1][0]["ts"], kv[0][1], kv[0][2])):
         mins = [x["minutes_since_credit"] for x in es if x["minutes_since_credit"] is not None]
         hop = {"layer": layer, "from": a, "to": b, "transfers": len(es), "total": money(sum(Decimal(x["amount"]) for x in es)),
-               "first_ts": es[0]["ts"], "last_ts": es[-1]["ts"], "_cite": es[0]["_cite"]}
+               "first_ts": es[0]["ts"], "last_ts": es[-1]["ts"], "_cite": _agg_edges(es)}   # the hop total is the sum of these transfers
         if mins:
             hop["min_minutes"], hop["max_minutes"] = min(mins), max(mins)
             hop["min_hop"], hop["max_hop"] = human_duration(min(mins)), human_duration(max(mins))
@@ -473,7 +522,7 @@ def _node_label(nodes: dict[str, dict], acct: str) -> dict:
       {"account": P_ACCOUNT, "focus": {"type": "string", "enum": ["loss", "account", "first", "final", "count", "all"]}}, [])
 def victim_summary(conn, case_id, account=None, focus=None, **_):
     tr = money_trail(conn, case_id, account)
-    p = {"focus": focus or "all"}
+    p = {"focus": focus or "all", "min_amount": money(setting_int(conn, "trail_min_amount", 10000))}   # the floor the trail applied
     if account:
         p["account"] = str(account).strip()
     nodes = {n["id"]: n for n in tr["nodes"]}
@@ -504,12 +553,15 @@ def victim_summary(conn, case_id, account=None, focus=None, **_):
         if n["is_root"] or Decimal(n["sent_onward"]) > 0:
             continue
         e = last_in.get(n["id"])
+        # `received` is the sum of the transfers into this account: the citation lists them (the last credit is among them)
         finals.append({"account": n["id"], "cash_out": bool(n["cash_out"]), "has_statement": bool(n["has_statement"]), "bank": n["bank"],
                        "holder": n["holder"], "layer": n["layer"], "received": n["received"],
-                       "last_received_ts": e["ts"] if e else None, "_cite": e["_cite"] if e else first["_cite"]})
+                       "last_received_ts": e["ts"] if e else None,
+                       "_cite": _agg_edges([x for x in tr["edges"] if x["to"] == n["id"]]) or first["_cite"]})
     finals.sort(key=lambda f: (f["cash_out"], f["layer"], f["account"]))
     summary = {"found": True, "victim_account": root, "bank": lab["bank"], "holder": lab["holder"], "has_statement": lab["has_statement"],
                "outgoing_transfers": len(rows), "total_sent": money(sum(Decimal(r["amount"]) for r in rows)),
+               "_cite_total": _agg_edges(out), "_cite_cash": _agg_edges(cash),
                "receiving_accounts": len({r["to"] for r in rows}), "first_transfer": first, "last_transfer": last,
                "first_receiving_account": first["to"], "cash_withdrawn": money(sum(Decimal(e["amount"]) for e in cash)),
                "cash_withdrawals": len(cash), "final_accounts": finals, "final_account_count": len(finals),
@@ -535,9 +587,12 @@ def mule_accounts(conn, case_id, account=None, skip_first=False, **_):
         if n["is_root"] or n["cash_out"] or (skip_first and n["layer"] <= 1):
             continue
         e = first_in[n["id"]]
+        # received / passed on are sums: one citation lists the transfers in (first credit among them), one the transfers out
+        c_in = _agg_edges([x for x in tr["edges"] if x["to"] == n["id"]])
+        c_out = _agg_edges([x for x in tr["edges"] if x["from"] == n["id"]])
         rows.append({"account": n["id"], "layer": n["layer"], "bank": n["bank"], "holder": n["holder"], "has_statement": bool(n["has_statement"]),
                      "received": n["received"], "sent_onward": n["sent_onward"], "first_received_ts": e["ts"], "first_received_from": e["from"],
-                     "_cite": e["_cite"]})
+                     "_cite": c_in, "_cites": [c for c in (c_in, c_out) if c]})
     summary = {"found": bool(rows), "indicator": True, "roots": tr["roots"], "mule_accounts": len(rows),
                "with_statement": sum(1 for r in rows if r["has_statement"]),
                "without_statement": [r["account"] for r in rows if not r["has_statement"]],
@@ -570,7 +625,8 @@ def account_flows(conn, case_id, account, direction="out", min_amount=None, star
             a, other = (e["src"], e["dst"]) if d == "out" else (e["dst"], e["src"])
             if a != account or e["amount"] < floor:
                 continue
-            g = agg.setdefault(other, {"n": 0, "total": Decimal(0), "first": e["ts"], "last": e["ts"], "cite": e["cite"]})
+            g = agg.setdefault(other, {"n": 0, "total": Decimal(0), "first": e["ts"], "last": e["ts"], "cite": e["cite"], "ids": []})
+            g["ids"].append(e["cite"]["row_id"])
             g["n"] += 1
             g["total"] += e["amount"]
             g["last"] = max(g["last"], e["ts"])
@@ -578,9 +634,9 @@ def account_flows(conn, case_id, account, direction="out", min_amount=None, star
             st = stmt.get(other) or {}
             rows.append({"direction": d, "counterparty": other, "transfers": g["n"], "total": money(g["total"]), "first_ts": ts_str(g["first"]),
                          "last_ts": ts_str(g["last"]), "bank": st.get("bank"), "holder": st.get("holder"), "has_statement": bool(st),
-                         "cash_out": other.startswith("CASH-OUT:"), "_cite": g["cite"]})
+                         "cash_out": other.startswith("CASH-OUT:"), "_cite": agg_cite(g["cite"], g["ids"])})
     rows = rows[: int(limit or 20)]
-    p = {"account": account, "direction": direction}
+    p = {"account": account, "direction": direction, "min_amount": money(floor)}
     if start_date:
         p["start_date"] = str(to_date(start_date))
     if end_date:

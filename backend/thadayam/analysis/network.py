@@ -64,11 +64,14 @@ def ip_sessions(conn, case_id, number=None, ip=None, start_date=None, end_date=N
     for role, col in (("public_ip", "t.public_ip"), ("destination_ip", "t.dst_ip")):
         res = q(conn, f"""SELECT {col} AS ip, count(*) AS n, min(t.start_ts) AS a, max(t.start_ts) AS b,
                 count(DISTINCT t.msisdn) AS nums, coalesce(sum(t.bytes_up),0) AS up, coalesce(sum(t.bytes_down),0) AS down,
-                min(t.id) AS tid FROM ipdr t WHERE {w} AND {col} IS NOT NULL GROUP BY 1 ORDER BY n DESC, ip LIMIT %s""",
+                (array_agg(t.id ORDER BY t.start_ts, t.id))[1] AS fid, (array_agg(t.id ORDER BY t.start_ts DESC, t.id DESC))[1] AS lid
+                FROM ipdr t WHERE {w} AND {col} IS NOT NULL GROUP BY 1 ORDER BY n DESC, ip LIMIT %s""",
                 params + [int(limit or 10)])
-        cs = cites_for(conn, "ipdr", [r["tid"] for r in res])
+        cs = cites_for(conn, "ipdr", [x for r in res for x in (r["fid"], r["lid"])])
+        # the first and the last session are held by two different rows: both are cited
         rows += [{"role": role, "ip": r["ip"], "sessions": r["n"], "first_seen": ts_str(r["a"]), "last_seen": ts_str(r["b"]),
-                  "numbers": r["nums"], "bytes_up": int(r["up"]), "bytes_down": int(r["down"]), "_cite": cs[r["tid"]]} for r in res]
+                  "numbers": r["nums"], "bytes_up": int(r["up"]), "bytes_down": int(r["down"]), "_cite": cs[r["fid"]],
+                  "_cites": [cs[r["fid"]], cs[r["lid"]]]} for r in res]
     summary = {"found": tot["n"] > 0, "sessions": tot["n"], "distinct_public_ips": tot["pubs"],
                "distinct_destination_ips": tot["dsts"], "numbers": tot["nums"], "shown": len(rows)}
     return make_result("ip_sessions", p, summary, rows)

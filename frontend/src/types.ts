@@ -1,8 +1,10 @@
 export type Role = 'IO' | 'ADMIN';
 export interface User { id: number; username: string; role: Role; full_name?: string }
 export interface Citation {
-  table: 'cdr' | 'ipdr' | 'caf' | 'bank_txn';
+  table: 'cdr' | 'ipdr' | 'caf' | 'bank_txn' | 'evidence_files' | 'cases';
   row_id: number;
+  /** Aggregate citation: every row a stated total adds up. */
+  row_ids?: number[];
   file: string;
   sheet?: string | null;
   row_no?: number | null;

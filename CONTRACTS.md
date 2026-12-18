@@ -16,6 +16,8 @@ network calls at runtime.
 - Never modify, rename or delete files in a case folder. Open originals read-only.
 - **Citations everywhere.** A citation is a dict:
   `{"table": "cdr"|"ipdr"|"caf"|"bank_txn", "row_id": int, "file": rel_path, "sheet": str|None, "row_no": int|None, "page_no": int|None}`
+  A citation of a computed total (e.g. the sum of 30 transfers) may carry `"row_ids": [int]`, the ids of every `bank_txn` row that was added up (the
+  primary `row_id` is one of them): one marker, and the total can be re-added from the listed rows.
 - **The LLM never computes.** Counts, totals, rankings, time windows and joins are SQL/Python.
 - Phone normalisation: Indian mobiles become the last 10 digits (`[6-9]\d{9}`). Others are
   stored as given, stripped of spaces.

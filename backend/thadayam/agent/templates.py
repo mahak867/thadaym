@@ -28,7 +28,7 @@ class Renderer:
         for ct in cites:
             if not ct:
                 continue
-            k = (ct["table"], ct["row_id"])
+            k = (ct["table"], ct["row_id"], len(ct.get("row_ids") or ()))   # an aggregate citation is a different marker from its first row
             if k not in self._idx:
                 self.citations.append(ct)
                 self._idx[k] = len(self.citations)
@@ -120,7 +120,7 @@ def r_number_profile(res, R, extra=None):
         cf = next((r["_cite"] for r in res["rows"] if r.get("kind") == "caf"), None)
         return R.L(f"No CDR of {n} is in the case. The CAF lists the subscriber as {s['subscriber_name']}.", f"{n} எண்ணுக்கு CDR இந்த வழக்கில் இல்லை. CAF-இன் படி சந்தாதாரர் {s['subscriber_name']}.") + R.c(cf)
     head = R.L(f"Number {n}: {s['events']} CDR events between {D(s['first_event'])} and {D(s['last_event'])}",
-               f"எண் {n}: {D(s['first_event'])} முதல் {D(s['last_event'])} வரை {s['events']} CDR பதிவுகள்") + R.c(*(r["_cite"] for r in res["rows"][:1]))
+               f"எண் {n}: {D(s['first_event'])} முதல் {D(s['last_event'])} வரை {s['events']} CDR பதிவுகள்") + R.c(*(r["_cite"] for r in res["rows"] if r.get("kind") == "cdr"))   # first and last event rows
     body = R.L(f"- {s['voice_calls']} voice calls ({s['outgoing']} outgoing, {s['incoming']} incoming) and {s['sms']} SMS; "
                f"{s['distinct_contacts']} distinct voice contacts; total talk time {s['talk_time_s']} seconds.",
                f"- {s['voice_calls']} குரல் அழைப்புகள் (வெளிச்செல்லும் {s['outgoing']}, உள்வரும் {s['incoming']}), {s['sms']} SMS; "
@@ -175,7 +175,7 @@ def r_calls_in_window(res, R, extra=None):
                f"first {D(s['first_call'])}, last {D(s['last_call'])}.",
                f"{who} எண்ணின்{w}{_period(R, p)} {s['total_calls']} குரல் அழைப்புகள்; {s['distinct_contacts']} வெவ்வேறு தொடர்பு எண்கள்; பேச்சு நேரம் {s['talk_time_s']} வினாடிகள்; "
                f"முதல் அழைப்பு {D(s['first_call'])}, கடைசி அழைப்பு {D(s['last_call'])}.")
-    head += R.c(*(r["_cite"] for r in rows[:2]))
+    head += R.c(*s["_cites"])   # the rows holding the first and the last call
     return head + "\n" + _bul(_call_lines(R, rows)) + _more(R, min(len(rows), MAXR), s["total_calls"]) + _src_note(R, s)
 
 
@@ -189,9 +189,8 @@ def r_night_activity(res, R, extra=None):
                f"on {s['nights_with_calls']} different days, with {s['distinct_contacts']} distinct contacts ({s['total_voice_calls']} voice calls in total).",
                f"{p['number']} எண்ணின் {s['night_calls']} குரல் அழைப்புகள் {s['window_start']} முதல் {s['window_end']} வரையிலான நேரத்தில்{_period(R, p)} "
                f"{s['nights_with_calls']} வெவ்வேறு நாட்களில் நடந்துள்ளன; {s['distinct_contacts']} வெவ்வேறு தொடர்பு எண்கள் (மொத்தம் {s['total_voice_calls']} குரல் அழைப்புகள்).")
-    head += R.c(*(r["_cite"] for r in rows[:2]))
     lines = [R.L(f"{D(r['date'])}: {r['calls']} calls (earliest {r['earliest']}, latest {r['latest']})",
-                 f"{D(r['date'])}: {r['calls']} அழைப்புகள் (முந்தையது {r['earliest']}, பிந்தையது {r['latest']})") + R.c(r["_cite"]) for r in rows[:MAXR]]
+                 f"{D(r['date'])}: {r['calls']} அழைப்புகள் (முந்தையது {r['earliest']}, பிந்தையது {r['latest']})") + R.c(*r["_cites"]) for r in rows[:MAXR]]
     out = head + "\n" + _bul(lines) + _more(R, min(len(rows), MAXR), len(rows))
     if s.get("top_night_contacts"):
         tc = "; ".join(f"{c['number']} ({c['calls']})" for c in s["top_night_contacts"])
@@ -238,7 +237,7 @@ def r_call_forwarding(res, R, extra=None):
     head = R.L(f"Call forwarding is recorded on {s['days']} days ({dates}); {s['events']} events, forwarded to {', '.join(s['forwarded_to'])}.",
                f"{s['days']} நாட்களில் ({dates}) அழைப்பு திருப்புதல் பதிவாகியுள்ளது; மொத்தம் {s['events']} பதிவுகள்; திருப்பப்பட்ட எண்: {', '.join(s['forwarded_to'])}.")
     lines = [R.L(f"{D(r['date'])}: {r['number']} forwarded to {r['forwarded_to']} ({r['events']} events, {r['first_time']}–{r['last_time']})",
-                 f"{D(r['date'])}: {r['number']} எண்ணிலிருந்து {r['forwarded_to']} எண்ணுக்கு திருப்பம் ({r['events']} பதிவுகள், {r['first_time']}–{r['last_time']})") + R.c(r["_cite"]) for r in rows[:MAXR]]
+                 f"{D(r['date'])}: {r['number']} எண்ணிலிருந்து {r['forwarded_to']} எண்ணுக்கு திருப்பம் ({r['events']} பதிவுகள், {r['first_time']}–{r['last_time']})") + R.c(*r["_cites"]) for r in rows[:MAXR]]
     return head + "\n" + _bul(lines) + _indicator(R)
 
 
@@ -257,10 +256,10 @@ def r_imei_history(res, R, extra=None):
     s, p, rows = res["summary"], res["params"], res["rows"]
     if s["mode"] == "imei":
         head = R.L(f"IMEI {p['imei']} appears with {s['distinct_numbers']} different numbers ({s['events']} CDR events):", f"IMEI {p['imei']} {s['distinct_numbers']} வெவ்வேறு எண்களுடன் காணப்படுகிறது ({s['events']} CDR பதிவுகள்):")
-        lines = [R.L(f"{r['number']}: {r['events']} events, {D(r['first_seen'])} to {D(r['last_seen'])}", f"{r['number']}: {r['events']} பதிவுகள், {D(r['first_seen'])} முதல் {D(r['last_seen'])} வரை") + R.c(r["_cite"]) for r in rows[:MAXR]]
+        lines = [R.L(f"{r['number']}: {r['events']} events, {D(r['first_seen'])} to {D(r['last_seen'])}", f"{r['number']}: {r['events']} பதிவுகள், {D(r['first_seen'])} முதல் {D(r['last_seen'])} வரை") + R.c(*r["_cites"]) for r in rows[:MAXR]]
         return head + "\n" + _bul(lines) + _more(R, min(len(rows), MAXR), len(rows))
     head = R.L(f"{p['number']} used {s['distinct_imeis']} handset(s) (IMEI):", f"{p['number']} எண் {s['distinct_imeis']} கைபேசி(கள்) (IMEI) பயன்படுத்தியுள்ளது:")
-    lines = [R.L(f"{r['imei']}: {r['events']} events, {D(r['first_seen'])} to {D(r['last_seen'])}", f"{r['imei']}: {r['events']} பதிவுகள், {D(r['first_seen'])} முதல் {D(r['last_seen'])} வரை") + R.c(r["_cite"]) for r in rows]
+    lines = [R.L(f"{r['imei']}: {r['events']} events, {D(r['first_seen'])} to {D(r['last_seen'])}", f"{r['imei']}: {r['events']} பதிவுகள், {D(r['first_seen'])} முதல் {D(r['last_seen'])} வரை") + R.c(*r["_cites"]) for r in rows]
     return head + "\n" + _bul(lines) + _src_note(R, s)
 
 
@@ -304,7 +303,7 @@ def r_caf_lookup(res, R, extra=None):
 
 def r_tower_districts(res, R, extra=None):
     s, p, rows = res["summary"], res["params"], res["rows"]
-    lines = [R.L(f"{r['district']}: {r['events']} events ({r['share_percent']}%)", f"{r['district']}: {r['events']} பதிவுகள் ({r['share_percent']}%)") + R.c(r["_cite"]) for r in rows]
+    lines = [R.L(f"{r['district']}: {r['events']} events ({r['share_percent']}%), first seen {D(r['first_seen'])}", f"{r['district']}: {r['events']} பதிவுகள் ({r['share_percent']}%), முதலில் {D(r['first_seen'])} அன்று") + R.c(r["_cite"]) for r in rows]
     head = R.L(f"Tower locations of {p['number']} by district ({s['events_with_tower']} events with tower data):", f"{p['number']} எண்ணின் டவர் இருப்பிடங்கள் மாவட்ட வாரியாக ({s['events_with_tower']} பதிவுகளில் டவர் தரவு உள்ளது):")
     out = head + "\n" + _bul(lines)
     if s.get("caf_address"):
@@ -353,11 +352,11 @@ def r_account_summary(res, R, extra=None):
         head = R.L(f"Account {a} ({s['bank']}, holder {s['holder']}): {s['txn_count']} transactions between {D(s['first_ts'])} and {D(s['last_ts'])}; total credits {A(s['total_credit'])}, "
                    f"total debits {A(s['total_debit'])}" + (f"; closing balance {A(s['closing_balance'])}" if s.get("closing_balance") else "") + ".",
                    f"கணக்கு {a} ({s['bank']}, உரிமையாளர் {s['holder']}): {D(s['first_ts'])} முதல் {D(s['last_ts'])} வரை {s['txn_count']} பரிவர்த்தனைகள்; மொத்த வரவு {A(s['total_credit'])}, "
-                   f"மொத்த பற்று {A(s['total_debit'])}" + (f"; இறுதி இருப்பு {A(s['closing_balance'])}" if s.get("closing_balance") else "") + ".") + R.c(*(r["_cite"] for r in rows[:1]))
+                   f"மொத்த பற்று {A(s['total_debit'])}" + (f"; இறுதி இருப்பு {A(s['closing_balance'])}" if s.get("closing_balance") else "") + ".") + R.c(s["_cite"])
         lines = [R.L(f"{r['counterparty']}: received {A(r['received'])}, sent {A(r['sent'])} ({r['txns']} txns)", f"{r['counterparty']}: பெற்றது {A(r['received'])}, அனுப்பியது {A(r['sent'])} ({r['txns']} பரிவர்த்தனைகள்)") + R.c(r["_cite"]) for r in rows[:MAXR]]
         return head + "\n" + R.L("Main counterparties:", "முக்கிய தொடர்புடைய கணக்குகள்/நபர்கள்:") + "\n" + _bul(lines)
     head = R.L(f"No statement for account {a} is in the case, but it appears as a counterparty in {s['txn_count']} transactions: it received {A(s['total_received'])} and sent {A(s['total_sent'])} according to other accounts' statements.",
-               f"கணக்கு {a}-க்கான வங்கி அறிக்கை இந்த வழக்கில் இல்லை; ஆனால் பிற கணக்குகளின் அறிக்கைகளில் {s['txn_count']} பரிவர்த்தனைகளில் இது தொடர்புடைய கணக்காக வருகிறது: இதற்கு {A(s['total_received'])} வந்துள்ளது, இதிலிருந்து {A(s['total_sent'])} சென்றுள்ளது.") + R.c(*(r["_cite"] for r in rows[:2]))
+               f"கணக்கு {a}-க்கான வங்கி அறிக்கை இந்த வழக்கில் இல்லை; ஆனால் பிற கணக்குகளின் அறிக்கைகளில் {s['txn_count']} பரிவர்த்தனைகளில் இது தொடர்புடைய கணக்காக வருகிறது: இதற்கு {A(s['total_received'])} வந்துள்ளது, இதிலிருந்து {A(s['total_sent'])} சென்றுள்ளது.") + R.c(s["_cite"])
     lines = [R.L(f"via account {r['counterparty']}: received {A(r['received'])}, sent {A(r['sent'])} ({r['txns']} txns)", f"கணக்கு {r['counterparty']} வழியாக: பெற்றது {A(r['received'])}, அனுப்பியது {A(r['sent'])} ({r['txns']} பரிவர்த்தனைகள்)") + R.c(r["_cite"]) for r in rows[:MAXR]]
     return head + "\n" + _bul(lines) + "\n" + R.L("Suggestion: obtain this account's statement from the bank.", "பரிந்துரை: இந்த கணக்கின் அறிக்கையை வங்கியிடம் இருந்து பெறவும்.")
 
@@ -393,7 +392,7 @@ def r_txn_search(res, R, extra=None):
         return head + "\n" + _bul(lines) + note
     head = R.L(f"{s['total_txns']} transactions match ({cs}){_period(R, p)}: total credits {A(s['total_credit'])}, total debits {A(s['total_debit'])}, from {D(s['first_ts'])} to {D(s['last_ts'])}.",
                f"({cs}){_period(R, p)} நிபந்தனைக்கு {s['total_txns']} பரிவர்த்தனைகள் பொருந்துகின்றன: மொத்த வரவு {A(s['total_credit'])}, மொத்த பற்று {A(s['total_debit'])}, {D(s['first_ts'])} முதல் {D(s['last_ts'])} வரை.")
-    head += R.c(*(r["_cite"] for r in rows[:2]))
+    head += R.c(*s["_cites"])   # aggregate citation: the rows summed in the total (first and last row among them)
     return head + "\n" + _bul(_txn_lines(R, rows)) + _more(R, min(len(rows), MAXR), s["total_txns"]) + note
 
 
@@ -403,15 +402,19 @@ def r_rapid_credit_debit(res, R, extra=None):
         return R.L(f"No credit was debited onward within {s['window_minutes']} minutes in the bank statements of this case (0 pairs).", f"இந்த வழக்கின் வங்கி அறிக்கைகளில் வரவு வைக்கப்பட்ட பணம் {s['window_minutes']} நிமிடங்களுக்குள் வெளியே சென்ற பதிவு இல்லை (0).")
     head = R.L(f"{s['credits_flagged']} credits were debited onward within {s['window_minutes']} minutes ({s['pairs']} credit-debit pairs, {A(s['total_moved'])} moved; hops took {_hm_range(R, s['fastest'], s['slowest']) if s.get('fastest') else '-'}):",
                f"{s['credits_flagged']} வரவுகள் {s['window_minutes']} நிமிடங்களுக்குள் வெளியே அனுப்பப்பட்டுள்ளன ({s['pairs']} வரவு-பற்று இணைகள், {A(s['total_moved'])} நகர்த்தப்பட்டது; இடைவெளி {_hm_range(R, s['fastest'], s['slowest']) if s.get('fastest') else '-'}):")
+    head += R.c(s["_cite"])   # the debit rows whose amounts the "moved" total adds up
     lines = []
     for r in rows[:MAXR]:
         m = r["minutes_after_credit"]
-        lines.append(R.L(f"Account {r['account']}: credit {A(r['credit_amount'])} at {D(r['credit_ts'])} from {r['credit_from']}; {A(r['amount_moved'])} debited to {r['debit_to'] or 'cash'} at {D(r['debit_ts'])}" + (f", {_hm(R, r['after_credit'])} later" if m is not None else ""),
-                       f"கணக்கு {r['account']}: {D(r['credit_ts'])} அன்று {r['credit_from']} இடமிருந்து வரவு {A(r['credit_amount'])}; {D(r['debit_ts'])} அன்று {r['debit_to'] or 'ரொக்கமாக'} {A(r['amount_moved'])} பற்று" + (f", {_hm(R, r['after_credit'])} பிறகு" if m is not None else "")) + R.c(*r["_cites"]))
+        # the debit row's own amount is printed (it is in the cited row); a debit shared by several credits also shows the part matched to this one
+        part_en = f" ({A(r['amount_moved'])} of it matched to this credit)" if Decimal(r["amount_moved"]) != Decimal(r["debit_amount"]) else ""
+        part_ta = f" (இதில் {A(r['amount_moved'])} இந்த வரவுடன் பொருந்துகிறது)" if Decimal(r["amount_moved"]) != Decimal(r["debit_amount"]) else ""
+        lines.append(R.L(f"Account {r['account']}: credit {A(r['credit_amount'])} at {D(r['credit_ts'])} from {r['credit_from']}; {A(r['debit_amount'])} debited to {r['debit_to'] or 'cash'} at {D(r['debit_ts'])}{part_en}" + (f", {_hm(R, r['after_credit'])} later" if m is not None else ""),
+                       f"கணக்கு {r['account']}: {D(r['credit_ts'])} அன்று {r['credit_from']} இடமிருந்து வரவு {A(r['credit_amount'])}; {D(r['debit_ts'])} அன்று {r['debit_to'] or 'ரொக்கமாக'} {A(r['debit_amount'])} பற்று{part_ta}" + (f", {_hm(R, r['after_credit'])} பிறகு" if m is not None else "")) + R.c(*r["_cites"]))
     accl = ""
     if s.get("by_account"):
         al = [R.L(f"{x['account']}: {x['pairs']} credit-debit pairs, {A(x['total_moved'])} moved" + (f", fastest hop {x['fastest_minutes']} min" if x.get("fastest_minutes") is not None else ""),
-                  f"{x['account']}: {x['pairs']} வரவு-பற்று இணைகள், {A(x['total_moved'])} நகர்த்தப்பட்டது" + (f", மிக விரைவான இடைவெளி {x['fastest_minutes']} நிமி" if x.get("fastest_minutes") is not None else "")) for x in s["by_account"]]
+                  f"{x['account']}: {x['pairs']} வரவு-பற்று இணைகள், {A(x['total_moved'])} நகர்த்தப்பட்டது" + (f", மிக விரைவான இடைவெளி {x['fastest_minutes']} நிமி" if x.get("fastest_minutes") is not None else "")) + R.c(x["_cite"]) for x in s["by_account"]]
         accl = "\n" + R.L(f"Accounts that moved money onward within {s['window_minutes']} minutes of receiving it (largest amount first):",
                           f"பணம் பெற்ற {s['window_minutes']} நிமிடங்களுக்குள் அதை வெளியே அனுப்பிய கணக்குகள் (அதிக தொகை முதலில்):") + "\n" + _bul(al)
     lab = "\n" + R.L("Credit-debit pairs in time order:", "வரவு-பற்று இணைகள் (நேர வரிசை):") if accl else ""
@@ -423,7 +426,7 @@ def r_round_amounts(res, R, extra=None):
     if not rows:
         return R.L(f"No round-amount transactions (multiples of {p['multiple']}, at least {A(p['min_amount'])}) were found (0).", f"வட்டமான தொகை பரிவர்த்தனைகள் ({p['multiple']}-இன் மடங்கு, குறைந்தது {A(p['min_amount'])}) இல்லை (0).")
     head = R.L(f"{s['round_txns']} round-amount transactions (multiples of {p['multiple']}, at least {A(p['min_amount'])}), totalling {A(s['total_amount'])} across {s['distinct_counterparties']} counterparties.",
-               f"{s['round_txns']} வட்டமான தொகை பரிவர்த்தனைகள் ({p['multiple']}-இன் மடங்கு, குறைந்தது {A(p['min_amount'])}); மொத்தம் {A(s['total_amount'])}, {s['distinct_counterparties']} எதிர்தரப்புகள்.") + R.c(*(r["_cite"] for r in rows[:2]))
+               f"{s['round_txns']} வட்டமான தொகை பரிவர்த்தனைகள் ({p['multiple']}-இன் மடங்கு, குறைந்தது {A(p['min_amount'])}); மொத்தம் {A(s['total_amount'])}, {s['distinct_counterparties']} எதிர்தரப்புகள்.") + R.c(s["_cite"])
     out = head
     if s.get("repeated_amounts"):
         rep = "; ".join(f"{A(x['amount'])} × {x['times']}" for x in s["repeated_amounts"])
@@ -461,7 +464,7 @@ def r_money_trail(res, R, extra=None):
                f"மூலக் கணக்கிலிருந்து பிற கணக்குகளுக்கு {A(s['first_layer_total'])} மாற்றப்பட்டது"
                + (f" (கணக்கு வைத்திருப்பவர் {A(s['first_layer_cash'])} ரொக்கமாகவும் எடுத்துள்ளார்)" if Decimal(str(s.get('first_layer_cash') or 0)) > 0 else "")
                + (f"; வரவுக்கும் அடுத்த பற்றுக்கும் இடையிலான நேரம் {_hm_range(R, s['fastest_hop'], s['slowest_hop'])}" if s.get("fastest_hop") else "") + ".")
-    head += R.c(rows[0]["_cite"])
+    head += R.c(*s["_cites"]) if s.get("_cites") else R.c(rows[0]["_cite"])   # the transfers behind the first-layer total and the cash total
     lines = []
     for h in s["hops"][:MAXR + 4]:
         mm = f", {_hm_range(R, h['min_hop'], h['max_hop'])} after the credit" if h.get("min_hop") else ""
@@ -482,7 +485,7 @@ def r_ip_sessions(res, R, extra=None):
         return None
     head = R.L(f"{s['sessions']} IPDR sessions for {who}{_period(R, p)}: {s['distinct_public_ips']} public IPs, {s['distinct_destination_ips']} destination IPs.", f"{who}{_period(R, p)} - {s['sessions']} IPDR அமர்வுகள்: {s['distinct_public_ips']} பொது IP-கள், {s['distinct_destination_ips']} சேருமிட IP-கள்.")
     lines = [R.L(f"{'Public IP' if r['role'] == 'public_ip' else 'Destination IP'} {r['ip']}: {r['sessions']} sessions, {D(r['first_seen'])} to {D(r['last_seen'])}",
-                 f"{'பொது IP' if r['role'] == 'public_ip' else 'சேருமிட IP'} {r['ip']}: {r['sessions']} அமர்வுகள், {D(r['first_seen'])} முதல் {D(r['last_seen'])} வரை") + R.c(r["_cite"]) for r in rows[:MAXR]]
+                 f"{'பொது IP' if r['role'] == 'public_ip' else 'சேருமிட IP'} {r['ip']}: {r['sessions']} அமர்வுகள், {D(r['first_seen'])} முதல் {D(r['last_seen'])} வரை") + R.c(*r["_cites"]) for r in rows[:MAXR]]
     return head + "\n" + _bul(lines)
 
 
@@ -556,28 +559,32 @@ def r_victim_summary(res, R, extra=None):
         note = R.L("no statement for this account in the case", "இந்த கணக்கின் அறிக்கை வழக்கில் இல்லை") if not f["has_statement"] else R.L("no onward transfer in its statement", "அதன் அறிக்கையில் மேலும் பரிமாற்றம் இல்லை")
         return R.L(f"{who}: received {A(f['received'])} (last credit {D(f['last_received_ts'])}); {note}", f"{who}: {A(f['received'])} வரவு (கடைசி வரவு {D(f['last_received_ts'])}); {note}") + R.c(f["_cite"]) + tail
 
-    loss = (R.L(f"The victim's account {va} sent a total of {A(s['total_sent'])} to other accounts in {n} transfers between {D(ft['ts'])} and {D(lt['ts'])}"
-                f"{R.c(c_first, c_last)}. This is the loss as per the bank statements; the amount stated in the complaint itself is not in the records.",
-                f"பாதிக்கப்பட்டவரின் கணக்கு {va} இலிருந்து {D(ft['ts'])} முதல் {D(lt['ts'])} வரை {n} பரிமாற்றங்களில் மொத்தம் {A(s['total_sent'])} பிற கணக்குகளுக்கு அனுப்பப்பட்டுள்ளது"
-                f"{R.c(c_first, c_last)}. இது வங்கி அறிக்கையின்படி இழப்பு; புகாரில் குறிப்பிட்ட தொகை பதிவுகளில் இல்லை."))
+    tot, cash_c = s["_cite_total"], s["_cite_cash"]
+
+    def loss():
+        return R.L(f"The victim's account {va} sent a total of {A(s['total_sent'])} to other accounts in {n} transfers between {D(ft['ts'])} and {D(lt['ts'])}"
+                   f"{R.c(tot)}. This is the loss as per the bank statements; the amount stated in the complaint itself is not in the records.",
+                   f"பாதிக்கப்பட்டவரின் கணக்கு {va} இலிருந்து {D(ft['ts'])} முதல் {D(lt['ts'])} வரை {n} பரிமாற்றங்களில் மொத்தம் {A(s['total_sent'])} பிற கணக்குகளுக்கு அனுப்பப்பட்டுள்ளது"
+                   f"{R.c(tot)}. இது வங்கி அறிக்கையின்படி இழப்பு; புகாரில் குறிப்பிட்ட தொகை பதிவுகளில் இல்லை.")
+    # every lead is built on demand: a citation is only registered for text that is really printed
     leads = {
         "loss": loss,
         "all": loss,
-        "account": R.L(f"The victim's account is {va}: it is the source of the money trail (it sends money to other accounts of this case but receives none from them)" + R.c(c_first) + ".",
-                       f"பாதிக்கப்பட்டவரின் கணக்கு {va}: இதுவே பணப் பாதையின் மூலம் (இந்த வழக்கின் பிற கணக்குகளுக்கு பணம் அனுப்புகிறது; அவற்றிடமிருந்து பெறவில்லை)" + R.c(c_first) + "."),
-        "first": R.L(f"The money first went to account {to_first}: {A(ft['amount'])} on {D(ft['ts'])} by {ft['mode']}" + R.c(c_first) + ".",
-                     f"பணம் முதலில் கணக்கு {to_first}-க்கு சென்றது: {D(ft['ts'])} அன்று {A(ft['amount'])} ({ft['mode']})" + R.c(c_first) + "."),
-        "count": R.L(f"Money was transferred from the victim's account {va} {n} times (total {A(s['total_sent'])}, to {s['receiving_accounts']} account(s))" + R.c(c_first, c_last) + ".",
-                     f"பாதிக்கப்பட்டவரின் கணக்கு {va} இலிருந்து {n} முறை பணம் அனுப்பப்பட்டுள்ளது (மொத்தம் {A(s['total_sent'])}, {s['receiving_accounts']} கணக்கு(கள்)க்கு)" + R.c(c_first, c_last) + "."),
-        "final": R.L(f"In the money trail from the victim's account {va}, the money finally ends at {s['final_account_count']} point(s): " + "; ".join(fin_line(f) for f in finals[:MAXR]) + ".",
-                     f"பாதிக்கப்பட்டவரின் கணக்கு {va} இலிருந்து தொடங்கும் பணப் பாதையில் பணம் இறுதியாக {s['final_account_count']} இடத்தில்(களில்) முடிகிறது: " + "; ".join(fin_line(f) for f in finals[:MAXR]) + "."),
+        "account": lambda: R.L(f"The victim's account is {va}: it is the source of the money trail (it sends money to other accounts of this case but receives none from them)" + R.c(c_first) + ".",
+                               f"பாதிக்கப்பட்டவரின் கணக்கு {va}: இதுவே பணப் பாதையின் மூலம் (இந்த வழக்கின் பிற கணக்குகளுக்கு பணம் அனுப்புகிறது; அவற்றிடமிருந்து பெறவில்லை)" + R.c(c_first) + "."),
+        "first": lambda: R.L(f"The money first went to account {to_first}: {A(ft['amount'])} on {D(ft['ts'])} by {ft['mode']}" + R.c(c_first) + ".",
+                             f"பணம் முதலில் கணக்கு {to_first}-க்கு சென்றது: {D(ft['ts'])} அன்று {A(ft['amount'])} ({ft['mode']})" + R.c(c_first) + "."),
+        "count": lambda: R.L(f"Money was transferred from the victim's account {va} {n} times (total {A(s['total_sent'])}, to {s['receiving_accounts']} account(s))" + R.c(tot) + ".",
+                             f"பாதிக்கப்பட்டவரின் கணக்கு {va} இலிருந்து {n} முறை பணம் அனுப்பப்பட்டுள்ளது (மொத்தம் {A(s['total_sent'])}, {s['receiving_accounts']} கணக்கு(கள்)க்கு)" + R.c(tot) + "."),
+        "final": lambda: R.L(f"In the money trail from the victim's account {va}, the money finally ends at {s['final_account_count']} point(s): " + "; ".join(fin_line(f) for f in finals[:MAXR]) + ".",
+                             f"பாதிக்கப்பட்டவரின் கணக்கு {va} இலிருந்து தொடங்கும் பணப் பாதையில் பணம் இறுதியாக {s['final_account_count']} இடத்தில்(களில்) முடிகிறது: " + "; ".join(fin_line(f) for f in finals[:MAXR]) + "."),
     }
-    out = [leads.get(focus, loss)]
+    out = [leads.get(focus, loss)()]
     det = []
     if focus != "account":
         det.append(R.L(f"Victim account: {va}", f"பாதிக்கப்பட்டவர் கணக்கு: {va}") + R.c(c_first))
     if focus not in ("loss", "count", "all"):
-        det.append(R.L(f"Transfers to other accounts: {n}, total {A(s['total_sent'])}", f"பிற கணக்குகளுக்கு பரிமாற்றங்கள்: {n}, மொத்தம் {A(s['total_sent'])}"))
+        det.append(R.L(f"Transfers to other accounts: {n}, total {A(s['total_sent'])}", f"பிற கணக்குகளுக்கு பரிமாற்றங்கள்: {n}, மொத்தம் {A(s['total_sent'])}") + R.c(tot))
     if focus != "first":
         det.append(R.L(f"First transfer: {A(ft['amount'])} on {D(ft['ts'])} to {to_first}", f"முதல் பரிமாற்றம்: {D(ft['ts'])} அன்று {to_first}-க்கு {A(ft['amount'])}") + R.c(c_first))
     if focus not in ("count",):
@@ -585,7 +592,7 @@ def r_victim_summary(res, R, extra=None):
         det.append(R.L(f"Last transfer: {A(lt['amount'])} on {D(lt['ts'])} to {lto}", f"கடைசி பரிமாற்றம்: {D(lt['ts'])} அன்று {lto}-க்கு {A(lt['amount'])}") + R.c(c_last))
     if Decimal(str(s.get("cash_withdrawn") or 0)) > 0 and focus in ("all", "loss"):
         det.append(R.L(f"The account holder also withdrew {A(s['cash_withdrawn'])} in cash ({s['cash_withdrawals']} withdrawals); this is not counted above.",
-                       f"கணக்கு வைத்திருப்பவர் {A(s['cash_withdrawn'])} ரொக்கமாகவும் எடுத்துள்ளார் ({s['cash_withdrawals']} முறை); இது மேலே சேர்க்கப்படவில்லை."))
+                       f"கணக்கு வைத்திருப்பவர் {A(s['cash_withdrawn'])} ரொக்கமாகவும் எடுத்துள்ளார் ({s['cash_withdrawals']} முறை); இது மேலே சேர்க்கப்படவில்லை.") + R.c(cash_c))
     if focus in ("all", "first") and finals:
         det.append(R.L(f"The trail ({s['trail_accounts']} accounts, {s['trail_layers']} layers) finally ends at:", f"பணப் பாதை ({s['trail_accounts']} கணக்குகள், {s['trail_layers']} அடுக்குகள்) இறுதியாக முடிவது:"))
         det += ["  " + fin_line(f) for f in finals[:MAXR]]
@@ -606,7 +613,7 @@ def r_mule_accounts(res, R, extra=None):
         who = _acct(r["account"], r["bank"], r["holder"])
         nostmt = R.L("; no statement in the case", "; அறிக்கை வழக்கில் இல்லை") if not r["has_statement"] else ""
         lines.append(R.L(f"{who}: layer {r['layer']}, received {A(r['received'])}, passed on {A(r['sent_onward'])}, first credit {D(r['first_received_ts'])} from {r['first_received_from']}{nostmt}",
-                         f"{who}: அடுக்கு {r['layer']}, பெற்றது {A(r['received'])}, அனுப்பியது {A(r['sent_onward'])}, முதல் வரவு {D(r['first_received_ts'])} ({r['first_received_from']} இடமிருந்து){nostmt}") + R.c(r["_cite"]))
+                         f"{who}: அடுக்கு {r['layer']}, பெற்றது {A(r['received'])}, அனுப்பியது {A(r['sent_onward'])}, முதல் வரவு {D(r['first_received_ts'])} ({r['first_received_from']} இடமிருந்து){nostmt}") + R.c(*r["_cites"]))
     return head + "\n" + _bul(lines) + _more(R, min(len(rows), MAXR), len(rows)) + _indicator(R)
 
 
@@ -640,9 +647,9 @@ def r_case_info(res, R, extra=None):
         if s.get(k):
             lines.append(f"{R.L(en, ta)}: {s[k]}")
     if s.get("incident_date"):
-        lines.append(R.L(f"Incident date: {D(s['incident_date'])}", f"சம்பவ தேதி: {D(s['incident_date'])}"))
+        lines.append(R.L(f"Incident date: {D(s['incident_date'])}", f"சம்பவ தேதி: {D(s['incident_date'])}") + c)
     if s.get("description"):
-        lines.append(R.L(f"Case title / description: {s['description']}", f"வழக்கு தலைப்பு / விவரம்: {s['description']}"))
+        lines.append(R.L(f"Case title / description: {s['description']}", f"வழக்கு தலைப்பு / விவரம்: {s['description']}") + c)
     lines.append(R.L(f"Status: {s['status']}", f"நிலை: {s['status']}"))
     if s.get("opened_by"):
         lines.append(R.L(f"Case created in this system by (investigating officer account): {s['opened_by']}",
@@ -815,7 +822,8 @@ def render_suggestions(items: list[dict], lang: str) -> tuple[str, list[dict]]:
     for it in items:
         txt = it["text_ta"] if lang == "ta" else it["text"]
         fnd = it["finding_ta"] if lang == "ta" else it["finding"]
-        lines.append(f"{txt}\n  {R.L('Why', 'காரணம்')}: {fnd}" + R.c(*it["citations"][:3]))
+        mk = R.c(*it["citations"][:6])   # the action line names numbers / accounts, the finding line states counts and amounts: both rest on the same rows
+        lines.append(f"{txt}{mk}\n  {R.L('Why', 'காரணம்')}: {fnd}{mk}")
     head = R.L(f"Suggested next steps ({len(items)}), each based on a gap in the case data:", f"பரிந்துரைக்கப்படும் அடுத்த நடவடிக்கைகள் ({len(items)}), ஒவ்வொன்றும் வழக்குத் தரவிலுள்ள இடைவெளியை அடிப்படையாகக் கொண்டது:")
     return head + "\n" + _bul(lines), R.citations
 
@@ -830,5 +838,5 @@ def render_legal(result: dict, lang: str) -> tuple[str, list[dict]]:
         title = p["title"]
         summ = p["summary_ta"] if lang == "ta" and p.get("summary_ta") else p["summary_en"]
         why = p["reason_ta"] if lang == "ta" else p["reason"]
-        lines.append(f"{p['act']} {p['section']} - {title}: {summ}\n  {R.L('Why it may apply', 'பொருந்தக்கூடிய காரணம்')}: {why}" + R.c(*p["citations"][:3]))
+        lines.append(f"{p['act']} {p['section']} - {title}: {summ}\n  {R.L('Why it may apply', 'பொருந்தக்கூடிய காரணம்')}: {why}" + R.c(*p["citations"][:6]))
     return note + "\n" + _bul(lines), R.citations

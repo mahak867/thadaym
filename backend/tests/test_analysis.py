@@ -34,7 +34,7 @@ def test_registry_and_contract_shape(conn, demo):
         assert res["tool"] == name
         for row in res["rows"]:
             assert "_cite" in row and row["_cite"]["table"] in ("cdr", "ipdr", "caf", "bank_txn", "cases", "evidence_files")
-            assert set(row["_cite"]) == {"table", "row_id", "file", "sheet", "row_no", "page_no"}
+            assert set(row["_cite"]) - {"row_ids"} == {"table", "row_id", "file", "sheet", "row_no", "page_no"}   # row_ids: optional, aggregate citation
         assert all(isinstance(f, str) for f in res["facts"])
 
 

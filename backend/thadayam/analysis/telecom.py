@@ -60,6 +60,14 @@ def _call_row(r: dict) -> dict:
             "tower": r["tower_addr"], "_cite": _cite("cdr", r)}
 
 
+# first / last row (by time) of a GROUP BY group: these rows hold the first / last date and time the answer states
+FL = "(array_agg(c.id ORDER BY c.start_ts, c.id))[1] AS fid, (array_agg(c.id ORDER BY c.start_ts DESC, c.id DESC))[1] AS lid"
+
+
+def _fl_cites(conn, res: list[dict]) -> dict[int, dict]:
+    return cites_for(conn, "cdr", [x for r in res for x in (r["fid"], r["lid"])])
+
+
 def _sel(sc: dict) -> str:
     return f"SELECT c.*, {sc['peer']} AS peer, f.rel_path AS _file"
 
@@ -89,14 +97,17 @@ def number_profile(conn, case_id, number, **_):
                    count(DISTINCT {sc['peer']}) FILTER (WHERE call_type IN ('MO','MT')) AS peers,
                    count(DISTINCT c.imei) AS imeis, coalesce(sum(duration_s) FILTER (WHERE call_type IN ('MO','MT')),0) AS dur,
                    min(c.start_ts) AS first_ts, max(c.start_ts) AS last_ts, count(*) AS total,
-                   min(c.id) AS first_id, max(c.operator) AS operator
+                   {FL}, max(c.operator) AS operator
             {FROM} WHERE {sc['where']}""", sc["params"])[0]
     summary = {"found": True, "cdr_source": sc["source"], "operator": agg["operator"], "events": agg["total"],
                "voice_calls": agg["voice"], "outgoing": agg["mo"], "incoming": agg["mt"], "sms": agg["sms"],
                "forwarded_events": agg["fwd"], "distinct_contacts": agg["peers"], "distinct_imeis": agg["imeis"],
                "talk_time_s": int(agg["dur"]), "first_event": ts_str(agg["first_ts"]), "last_event": ts_str(agg["last_ts"])}
-    cites = cites_for(conn, "cdr", [agg["first_id"]])
-    rows = [{"kind": "cdr", "label": "first CDR row", "_cite": cites[agg["first_id"]]}]
+    cites = _fl_cites(conn, [agg])
+    # the first and the last event the answer states are held by two different rows
+    rows = [{"kind": "cdr", "label": "first CDR row", "_cite": cites[agg["fid"]]}]
+    if agg["lid"] != agg["fid"]:
+        rows.append({"kind": "cdr", "label": "last CDR row", "_cite": cites[agg["lid"]]})
     imeis = q(conn, f"SELECT c.imei, count(*) AS n, min(c.id) AS cid {FROM} WHERE {sc['where']} AND c.imei IS NOT NULL GROUP BY c.imei ORDER BY n DESC, c.imei", sc["params"])
     ic = cites_for(conn, "cdr", [r["cid"] for r in imeis])
     summary["imeis"] = [{"imei": r["imei"], "events": r["n"], "_cite": ic[r["cid"]]} for r in imeis]
@@ -122,15 +133,16 @@ def top_contacts(conn, case_id, number, limit=5, start_date=None, end_date=None,
         p["end_date"] = str(to_date(end_date))
     res = q(conn, f"""SELECT {sc['peer']} AS peer, count(*) AS n, count(*) FILTER (WHERE call_type='MO') AS mo,
               count(*) FILTER (WHERE call_type='MT') AS mt, coalesce(sum(duration_s),0) AS dur,
-              min(c.start_ts) AS first_ts, max(c.start_ts) AS last_ts, min(c.id) AS cid
+              min(c.start_ts) AS first_ts, max(c.start_ts) AS last_ts, {FL}
             {FROM} WHERE {sc['where']} AND c.call_type IN {VOICE} AND {sc['peer']} IS NOT NULL {dsql}
             GROUP BY {sc['peer']} ORDER BY n DESC, {sc['peer']} ASC LIMIT %s""", sc["params"] + dp + [limit])
     total = q(conn, f"""SELECT count(*) AS n, count(DISTINCT {sc['peer']}) AS d {FROM}
             WHERE {sc['where']} AND c.call_type IN {VOICE} AND {sc['peer']} IS NOT NULL {dsql}""", sc["params"] + dp)[0]
-    cs = cites_for(conn, "cdr", [r["cid"] for r in res])
+    cs = _fl_cites(conn, res)
+    # the answer states the LAST call of each contact: `_cite` is the row that holds it (`_cite_first` the first call)
     rows = [{"rank": i + 1, "number": r["peer"], "calls": r["n"], "outgoing": r["mo"], "incoming": r["mt"],
              "talk_time_s": int(r["dur"]), "first_call": ts_str(r["first_ts"]), "last_call": ts_str(r["last_ts"]),
-             "_cite": cs[r["cid"]]} for i, r in enumerate(res)]
+             "_cite": cs[r["lid"]], "_cites": [cs[r["lid"]], cs[r["fid"]]]} for i, r in enumerate(res)]
     summary = {"found": bool(rows), "cdr_source": sc["source"], "total_voice_calls": total["n"],
                "distinct_contacts": total["d"], "shown": len(rows)}
     return make_result("top_contacts", p, summary, rows)
@@ -160,6 +172,7 @@ def calls_in_window(conn, case_id, number, start_time=None, end_time=None, start
     agg = q(conn, f"SELECT count(*) AS n, count(DISTINCT {sc['peer']}) AS d, min(c.start_ts) AS a, max(c.start_ts) AS b, "
                   f"coalesce(sum(duration_s),0) AS dur {FROM} WHERE {where}", wp)[0]
     res = q(conn, f"{_sel(sc)} {FROM} WHERE {where} ORDER BY c.start_ts, c.id LIMIT %s", wp + [int(limit or 100)])
+    last = q(conn, f"{_sel(sc)} {FROM} WHERE {where} ORDER BY c.start_ts DESC, c.id DESC LIMIT 1", wp) if agg["n"] else []
     p = {"number": number}
     for k, v in (("start_time", start_time), ("end_time", end_time), ("contact", contact), ("direction", direction)):
         if v:
@@ -174,6 +187,8 @@ def calls_in_window(conn, case_id, number, start_time=None, end_time=None, start
                "distinct_contacts": agg["d"], "talk_time_s": int(agg["dur"]), "crosses_midnight": crosses,
                "first_call": ts_str(agg["a"]), "last_call": ts_str(agg["b"]),
                "busiest_days": [{"date": r["d"].isoformat(), "calls": r["n"]} for r in by_day]}
+    if res:   # rows that hold the first and the last call the answer states
+        summary["_cites"] = [_cite("cdr", res[0]), _cite("cdr", last[0])]
     if _indicator:
         summary["indicator"] = True
     return make_result(_tool, p, summary, rows)
@@ -192,10 +207,12 @@ def night_activity(conn, case_id, number, start_time="01:00", end_time="04:00", 
     tot = q(conn, f"SELECT count(*) AS n, count(DISTINCT {sc['peer']}) AS d, count(DISTINCT c.start_ts::date) AS days {FROM} WHERE {where}", wp)[0]
     all_voice = q(conn, f"SELECT count(*) AS n {FROM} WHERE {sc['where']} AND c.call_type IN {VOICE}{dsql}", sc["params"] + dp)[0]["n"]
     days = q(conn, f"""SELECT c.start_ts::date AS d, count(*) AS n, min(c.start_ts::time) AS t1, max(c.start_ts::time) AS t2,
-            min(c.id) AS cid {FROM} WHERE {where} GROUP BY 1 ORDER BY n DESC, d LIMIT 60""", wp)
-    cs = cites_for(conn, "cdr", [r["cid"] for r in days])
+            (array_agg(c.id ORDER BY c.start_ts::time, c.id))[1] AS fid, (array_agg(c.id ORDER BY c.start_ts::time DESC, c.id DESC))[1] AS lid
+            {FROM} WHERE {where} GROUP BY 1 ORDER BY n DESC, d LIMIT 60""", wp)
+    cs = _fl_cites(conn, days)
+    # earliest / latest time of the night are held by two different rows: both are cited
     rows = [{"date": r["d"].isoformat(), "calls": r["n"], "earliest": r["t1"].strftime("%H:%M:%S"),
-             "latest": r["t2"].strftime("%H:%M:%S"), "_cite": cs[r["cid"]]} for r in sorted(days, key=lambda x: x["d"])]
+             "latest": r["t2"].strftime("%H:%M:%S"), "_cite": cs[r["fid"]], "_cites": [cs[r["fid"]], cs[r["lid"]]]} for r in sorted(days, key=lambda x: x["d"])]
     peers = q(conn, f"""SELECT {sc['peer']} AS peer, count(*) AS n, min(c.id) AS cid {FROM} WHERE {where}
             AND {sc['peer']} IS NOT NULL GROUP BY 1 ORDER BY n DESC, peer LIMIT 3""", wp)
     pc = cites_for(conn, "cdr", [r["cid"] for r in peers])
@@ -300,12 +317,14 @@ def call_forwarding(conn, case_id, number=None, **_):
         params.append(number)
         p["number"] = number
     res = q(conn, f"""SELECT c.target_no, c.fwd_to, c.start_ts::date AS d, count(*) AS n, min(c.start_ts::time) AS t1,
-            max(c.start_ts::time) AS t2, min(c.id) AS cid {FROM} WHERE {where}
+            max(c.start_ts::time) AS t2,
+            (array_agg(c.id ORDER BY c.start_ts, c.id))[1] AS fid, (array_agg(c.id ORDER BY c.start_ts DESC, c.id DESC))[1] AS lid
+            {FROM} WHERE {where}
             GROUP BY 1,2,3 ORDER BY d, c.target_no LIMIT 100""", params)
-    cs = cites_for(conn, "cdr", [r["cid"] for r in res])
+    cs = _fl_cites(conn, res)
     rows = [{"date": r["d"].isoformat(), "number": r["target_no"], "forwarded_to": r["fwd_to"], "events": r["n"],
              "first_time": r["t1"].strftime("%H:%M:%S"), "last_time": r["t2"].strftime("%H:%M:%S"),
-             "_cite": cs[r["cid"]]} for r in res]
+             "_cite": cs[r["fid"]], "_cites": [cs[r["fid"]], cs[r["lid"]]]} for r in res]
     summary = {"found": bool(rows), "indicator": True, "days": len({r["date"] for r in rows}),
                "dates": sorted({r["date"] for r in rows}), "events": sum(r["events"] for r in rows),
                "forwarded_to": sorted({r["forwarded_to"] for r in rows if r["forwarded_to"]}),
@@ -347,22 +366,22 @@ def activity_spikes(conn, case_id, number, sigma=2.0, **_):
 def imei_history(conn, case_id, number=None, imei=None, **_):
     if imei:
         imei = str(imei).strip()
-        res = q(conn, f"""SELECT c.target_no AS k, count(*) AS n, min(c.start_ts) AS a, max(c.start_ts) AS b, min(c.id) AS cid,
+        res = q(conn, f"""SELECT c.target_no AS k, count(*) AS n, min(c.start_ts) AS a, max(c.start_ts) AS b, {FL},
                 count(DISTINCT c.imsi) AS imsis {FROM} WHERE c.case_id=%s AND c.imei=%s GROUP BY 1 ORDER BY n DESC, k""",
                 (case_id, imei))
-        cs = cites_for(conn, "cdr", [r["cid"] for r in res])
+        cs = _fl_cites(conn, res)
         rows = [{"number": r["k"], "events": r["n"], "first_seen": ts_str(r["a"]), "last_seen": ts_str(r["b"]),
-                 "_cite": cs[r["cid"]]} for r in res]
+                 "_cite": cs[r["fid"]], "_cites": [cs[r["fid"]], cs[r["lid"]]]} for r in res]
         return make_result("imei_history", {"imei": imei}, {"found": bool(rows), "mode": "imei", "distinct_numbers": len(rows),
                                                             "events": sum(r["events"] for r in rows)}, rows)
     number = norm_phone(number)
     sc = scope(conn, case_id, number)
-    res = q(conn, f"""SELECT c.imei AS k, count(*) AS n, min(c.start_ts) AS a, max(c.start_ts) AS b, min(c.id) AS cid,
+    res = q(conn, f"""SELECT c.imei AS k, count(*) AS n, min(c.start_ts) AS a, max(c.start_ts) AS b, {FL},
             count(DISTINCT c.target_no) AS nums {FROM} WHERE {sc['where']} AND c.imei IS NOT NULL
             GROUP BY 1 ORDER BY a, k""", sc["params"])
-    cs = cites_for(conn, "cdr", [r["cid"] for r in res])
+    cs = _fl_cites(conn, res)
     rows = [{"imei": r["k"], "events": r["n"], "first_seen": ts_str(r["a"]), "last_seen": ts_str(r["b"]),
-             "_cite": cs[r["cid"]]} for r in res]
+             "_cite": cs[r["fid"]], "_cites": [cs[r["fid"]], cs[r["lid"]]]} for r in res]
     return make_result("imei_history", {"number": number},
                        {"found": bool(rows), "mode": "number", "cdr_source": sc["source"], "distinct_imeis": len(rows)}, rows)
 
@@ -433,19 +452,21 @@ def tower_path_tool(conn, case_id, number, start_date=None, end_date=None, limit
       "the registered address district matches.", {"number": P_NUMBER}, ["number"])
 def tower_districts(conn, case_id, number, **_):
     number = norm_phone(number)
-    res = q(conn, f"""SELECT c.tower_addr, count(*) AS n, min(c.id) AS cid {FROM}
+    res = q(conn, f"""SELECT c.tower_addr, count(*) AS n, min(c.start_ts) AS a, (array_agg(c.id ORDER BY c.start_ts, c.id))[1] AS cid {FROM}
             WHERE c.case_id=%s AND c.target_no=%s AND c.tower_addr IS NOT NULL GROUP BY 1""", (case_id, number))
     agg: dict[str, dict] = {}
     for r in res:
         d = district_of(r["tower_addr"]) or "Unknown"
-        a = agg.setdefault(d, {"events": 0, "cid": r["cid"]})
+        a = agg.setdefault(d, {"events": 0, "cid": r["cid"], "first": r["a"]})
         a["events"] += r["n"]
-        a["cid"] = min(a["cid"], r["cid"])
+        if (r["a"], r["cid"]) < (a["first"], a["cid"]):
+            a["first"], a["cid"] = r["a"], r["cid"]
     cs = cites_for(conn, "cdr", [a["cid"] for a in agg.values()])
     order = sorted(agg.items(), key=lambda kv: (-kv[1]["events"], kv[0]))
     total = sum(a["events"] for a in agg.values())
+    # `first_seen` is the first tower event in that district; `_cite` is the CDR row that holds it
     rows = [{"district": d, "events": a["events"], "share_percent": f"{100 * a['events'] / total:.1f}",
-             "_cite": cs[a["cid"]]} for d, a in order]
+             "first_seen": ts_str(a["first"]), "_cite": cs[a["cid"]]} for d, a in order]
     summary = {"found": bool(rows), "events_with_tower": total,
                "dominant_district": order[0][0] if order and order[0][0] != "Unknown" else None}
     caf = q(conn, "SELECT c.*, f.rel_path AS _file FROM caf c JOIN evidence_files f ON f.id=c.file_id WHERE c.case_id=%s AND c.msisdn=%s ORDER BY c.id LIMIT 1", (case_id, number))
