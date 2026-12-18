@@ -1,0 +1,26 @@
+# Karur Vysya Bank (KVB) statement (XLSX, also CSV). Txn Date, Value Date, Description, Ref No, Debit, Credit, Balance.
+id: kvb_xlsx_v1
+title: Karur Vysya Bank statement XLSX
+record_type: BANK
+kind: table
+bank: Karur Vysya Bank
+file_kinds: [XLSX, XLS, CSV]
+header_search_rows: 40
+detect:
+  text_contains: [Karur Vysya, KVB]
+required: [date, value_date, narration, debit, credit]
+fields:
+  date:       [Txn Date, Transaction Date]
+  value_date: [Value Date]
+  narration:  [Description, Narration]
+  ref:        [Ref No, Reference No, Cheque No]
+  debit:      [Debit, Withdrawal]
+  credit:     [Credit, Deposit]
+  balance:    [Balance]
+date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%d-%b-%Y", "%d %b %Y"]
+preamble:
+  account_no: ['(?i)a/?c(?:count)?\s*(?:no|number)\.?[\s:\-|]*(\d{9,18})']
+  holder_name: ['(?i)(?:account\s*(?:name|holder)|customer\s*name)[\s:\-|]*([^|\n]+)']
+skip_row_patterns:
+  - '(?i)^(opening|closing)\s+balance'
+  - '(?i)^total\b'

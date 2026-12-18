@@ -20,8 +20,55 @@ _MODES = [
     ("CASH", re.compile(r"\b(CASH\s*DEP(OSIT)?|BY\s*CASH|CDM)\b", re.I)),
     ("CARD", re.compile(r"\b(POS|ECOM|PUR|DEBIT\s*CARD|CARD)\b", re.I)),
 ]
+_DASH_RE = re.compile(r"^(UPI|IMPS|NEFT|RTGS)(?:\s+(?:CR|DR))?-(?!\s*(?:CR|DR|P2A|P2P|P2M|P2V)\b)", re.I)
+_MMT_IMPS_RE = re.compile(r"^MMT/IMPS/(\d{12})/([^/]*)/([^/]+)/?", re.I)
+_DASH_UTR_RE = re.compile(r"^(?=(?:[A-Z0-9]*\d){6})(?:[A-Z]{1,6}\d{8,}[A-Z0-9]*|[A-Z0-9]{12,22})$")
+_MASKED_RE = re.compile(r"^[X*]{3,}\d{2,6}$", re.I)
 _NOISE_TOKENS = re.compile(
     r"^(UPI|IMPS|NEFT|RTGS|DR|CR|P2A|P2P|P2M|P2V|TO|BY|TRANSFER|IN|OUT|DEBIT|CREDIT|MOB|MOBILE|ATM|CASH|WDL)$", re.I)
+
+
+def _parse_dash_style(text: str) -> "Narration | None":
+    """HDFC/ICICI/KVB dash-separated narrations.
+
+    ``UPI-NAME-VPA-IFSC-RRN-remark``, ``NEFT CR-IFSC-NAME-SENDER-UTR``, ``NEFT DR-IFSC-NAME-UTR``,
+    ``IMPS-RRN-NAME-BANK-MASKEDACCT-remark``, ``RTGS-UTR-NAME``. Anything after a ``/`` is dropped
+    (ICICI appends ``/ATTN//INB``). Returns None when the text is not in this style.
+    """
+    m = _DASH_RE.match(text)
+    if not m:
+        return None
+    mode = m.group(1).upper()
+    toks = [t.strip() for t in text.split("/")[0].split("-")][1:]
+    ref = vpa = account = name = None
+    for tok in toks:
+        up = tok.upper()
+        if not tok:
+            continue
+        im = IFSC_VPA_RE.search(tok)
+        if im and account is None:
+            account = im.group(1)
+        elif "@" in tok:
+            vpa = vpa or tok.lower()
+        elif ref is None and mode in ("UPI", "IMPS") and re.fullmatch(r"\d{12}", tok):
+            ref = tok
+        elif ref is None and mode in ("NEFT", "RTGS") and not IFSC_RE.fullmatch(up) and _DASH_UTR_RE.match(up):
+            ref = up
+        elif re.fullmatch(r"\d{9,18}", tok):
+            account = account or tok
+    for tok in toks:
+        up = tok.upper()
+        if (not tok or "@" in tok or tok == ref or up == ref or IFSC_RE.fullmatch(up) or _MASKED_RE.match(tok)
+                or _NOISE_TOKENS.match(tok) or re.fullmatch(r"[\d\s.]+", tok)
+                or re.fullmatch(r"[a-z]{3,12}", tok) or not re.search(r"[A-Za-z]{3,}", tok)):
+            continue
+        name = re.sub(r"\s+", " ", tok).upper()
+        break
+    if mode == "UPI" and not account:
+        counterparty = vpa or name
+    else:
+        counterparty = account or vpa or name
+    return Narration(mode, counterparty, ref, vpa, account, name)
 
 
 @dataclass
@@ -45,6 +92,13 @@ def parse_narration(narr: str | None) -> Narration:
     text = re.sub(r"(?i)^\s*(TO|BY)\s+TRANSFER\s*-?\s*", "", (narr or "").strip())
     if not text:
         return Narration("OTHER", None, None)
+    dash = _parse_dash_style(text)
+    if dash is not None:
+        return dash
+    mm = _MMT_IMPS_RE.match(text)
+    if mm:  # ICICI: MMT/IMPS/<RRN>/<remark>/<NAME>/<bank>
+        nm = re.sub(r"\s+", " ", mm.group(3)).strip().upper()
+        return Narration("IMPS", nm or None, mm.group(1), None, None, nm or None)
     mode = "OTHER"
     for m, rx in _MODES:
         if rx.search(text):

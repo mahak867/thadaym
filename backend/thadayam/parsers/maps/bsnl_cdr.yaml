@@ -1,0 +1,35 @@
+# BSNL CDR export (CSV or XLSX). UPPER_SNAKE headers, separate CALLING_NO / CALLED_NO,
+# call date and time columns, LRN (location routing number) and call-type codes MOC/MTC/SMSMO/SMSMT.
+id: bsnl_cdr_v1
+title: BSNL CDR
+record_type: CDR
+kind: table
+operator: BSNL
+file_kinds: [CSV, XLSX, XLS]
+header_search_rows: 40
+detect:
+  text_contains: [BSNL, Bharat Sanchar]
+required: [calling_no, called_no, date, time, call_type]
+fields:
+  calling_no: [CALLING_NO, CALLING_NUMBER, A_PARTY]
+  called_no:  [CALLED_NO, CALLED_NUMBER, B_PARTY]
+  date:       [CALL_DATE]
+  time:       [CALL_TIME]
+  duration:   [DURATION, CALL_DURATION]
+  call_type:  [CALL_TYPE]
+  cell_id:    [CELL_ID, FIRST_CELL_ID]
+  imei:       [IMEI]
+  imsi:       [IMSI]
+  lrn:        [LRN]
+  tower_addr: [CELL_ADDRESS, SITE_ADDRESS]
+  lat:        [LATITUDE, LAT]
+  lon:        [LONGITUDE, LON]
+  fwd_to:     [FORWARDED_NO, FWD_NO]
+date_formats: ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%d-%b-%y", "%Y-%m-%d"]
+time_formats: ["%H:%M:%S", "%H:%M"]
+call_types:
+  MO: [MOC, MOG]
+  MT: [MTC]
+  SMS_MO: [SMSMO, SMS_MO]
+  SMS_MT: [SMSMT, SMS_MT]
+  FWD: [CFW, CFWD]

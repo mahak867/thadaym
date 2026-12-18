@@ -1,0 +1,28 @@
+# ICICI Bank statement (CSV, also XLSX). Transaction Remarks narration; separate (INR) amount columns.
+id: icici_csv_v1
+title: ICICI Bank statement CSV
+record_type: BANK
+kind: table
+bank: ICICI Bank
+file_kinds: [CSV, XLSX, XLS]
+header_search_rows: 40
+detect:
+  text_contains: [ICICI Bank]
+required: [date, narration, debit, credit]
+fields:
+  serial:     [S No., S.No., Sr No]
+  value_date: [Value Date]
+  date:       [Transaction Date, Txn Date]
+  ref:        [Cheque Number, Cheque No]
+  narration:  [Transaction Remarks, Remarks]
+  debit:      [Withdrawal Amount (INR ), Withdrawal Amount (INR), Withdrawal Amount]
+  credit:     [Deposit Amount (INR ), Deposit Amount (INR), Deposit Amount]
+  balance:    [Balance (INR ), Balance (INR), Balance]
+date_formats: ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%Y-%m-%d"]
+preamble:
+  account_no: ['(?i)a/?c(?:count)?\s*(?:no|number)\.?[\s:\-|]*(\d{9,18})']
+  holder_name: ['(?i)(?:account\s*name|customer\s*name|name)[\s:\-|]*([^|\n]+)']
+skip_row_patterns:
+  - '(?i)^(opening|closing)\s+balance'
+  - '(?i)^total\b'
+  - '(?i)^legends?\b'

@@ -1,0 +1,28 @@
+# HDFC Bank statement (XLS/XLSX or CSV). Date only (dd/mm/yy); separate Withdrawal/Deposit columns.
+id: hdfc_xlsx_v1
+title: HDFC Bank statement XLS/XLSX
+record_type: BANK
+kind: table
+bank: HDFC Bank
+file_kinds: [XLSX, XLS, CSV]
+header_search_rows: 40
+detect:
+  text_contains: [HDFC BANK]
+required: [date, narration, debit, credit]
+fields:
+  date:       [Date]
+  narration:  [Narration]
+  ref:        [Chq./Ref.No., Chq/Ref No, Chq./Ref. No.]
+  value_date: [Value Dt, Value Date]
+  debit:      [Withdrawal Amt., Withdrawal Amount]
+  credit:     [Deposit Amt., Deposit Amount]
+  balance:    [Closing Balance]
+date_formats: ["%d/%m/%y", "%d/%m/%Y", "%d-%m-%Y", "%d %b %Y"]
+preamble:
+  account_no: ['(?i)a/?c(?:count)?\s*(?:no|number)\.?[\s:\-|]*(\d{9,18})']
+  holder_name: ['(?i)(?:account\s*name|customer\s*name)[\s:\-|]*([^|\n]+)']
+skip_row_patterns:
+  - '(?i)^(opening|closing)\s+balance'
+  - '(?i)^total\b'
+  - '(?i)statement summary'
+  - '^\*+'

@@ -1,0 +1,36 @@
+# Vodafone Idea (Vi) CDR export (CSV or XLSX). Explicit "Target No" subscriber column plus the
+# B-party; date and time are separate columns and the call type is a MOC/MTC/SMSMO/SMSMT code.
+id: vi_cdr_v1
+title: Vodafone Idea (Vi) CDR
+record_type: CDR
+kind: table
+operator: Vi
+file_kinds: [CSV, XLSX, XLS]
+header_search_rows: 40
+detect:
+  text_contains: [Vodafone Idea, Vodafone, Vi Ltd]
+required: [target_no, called_no, date, time, call_type]
+fields:
+  target_no:    [Target No, Target Number, Target MSISDN]
+  called_no:    [B Party No, B Party Number, B Party]
+  date:         [Call Date]
+  time:         [Call Time]
+  duration:     [Dur(s), Duration(s), Duration]
+  call_type:    [Call Type]
+  cell_id:      [First Cell ID]
+  last_cell_id: [Last Cell ID]
+  imei:         [IMEI]
+  imsi:         [IMSI]
+  roaming:      [Roaming, Roaming Circle]
+  tower_addr:   [First Cell Address, Site Address]
+  lat:          [Lat, Latitude]
+  lon:          [Long, Longitude]
+  fwd_to:       [Fwd To, Call Forward Number]
+date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d", "%d-%b-%Y"]
+time_formats: ["%H:%M:%S", "%H:%M", "%I:%M:%S %p"]
+call_types:
+  MO: [MOC, MO Voice]
+  MT: [MTC, MT Voice]
+  SMS_MO: [SMSMO, SMS MO]
+  SMS_MT: [SMSMT, SMS MT]
+  FWD: [CFW, CFWD]

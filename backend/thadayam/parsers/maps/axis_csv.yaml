@@ -1,0 +1,27 @@
+# Axis Bank statement (CSV, also XLSX). Tran Date, CHQNO, PARTICULARS, DR, CR, BAL, SOL.
+id: axis_csv_v1
+title: Axis Bank statement CSV
+record_type: BANK
+kind: table
+bank: Axis Bank
+file_kinds: [CSV, XLSX, XLS]
+header_search_rows: 40
+detect:
+  text_contains: [Axis Bank]
+required: [date, narration, debit, credit]
+fields:
+  date:      [Tran Date, Txn Date]
+  ref:       [CHQNO, Chq No, Cheque No]
+  narration: [PARTICULARS]
+  debit:     [DR, Debit]
+  credit:    [CR, Credit]
+  balance:   [BAL, Balance]
+  sol:       [SOL]
+date_formats: ["%d-%m-%Y", "%d/%m/%Y", "%d-%b-%Y", "%Y-%m-%d"]
+preamble:
+  account_no: ['(?i)a/?c(?:count)?\s*(?:no|number)\.?[\s:\-|]*(\d{9,18})']
+  holder_name: ['(?i)(?:customer\s*name|account\s*name)[\s:\-|]*([^|\n]+)']
+skip_row_patterns:
+  - '(?i)^(opening|closing)\s+balance'
+  - '(?i)^total\b'
+  - '(?i)^(transaction total|closing balance)'

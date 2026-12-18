@@ -85,7 +85,7 @@ def parse(path: Path, file_kind: str, layout: Layout, ctx: ParseContext) -> Iter
             target, other = called, calling
         if explicit_target:
             target = explicit_target
-            other = called if calling == target else calling
+            other = called if (calling == target or calling is None) else calling
         if not target:
             yield rej("missing subscriber (target) number")
             continue
